@@ -282,9 +282,16 @@ function Hero() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 1.1, ease, delay: 1.0 }}
         >
-          <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 2.2 }}>
-            <AppMockup />
-          </motion.div>
+          <motion.img
+            className="mascot"
+            src="./robot.webp"
+            alt="AWS Profile Manager mascot"
+            width="1200"
+            height="800"
+            fetchPriority="high"
+            animate={{ y: [0, -12, 0] }}
+            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 2.2 }}
+          />
         </motion.div>
       </div>
     </section>
@@ -329,16 +336,22 @@ function How() {
     <section className="section section--alt" id="how">
       <div className="container">
         <SectionHead eyebrow={t('how.eyebrow')} title={t('how.title')} />
-        <div className="steps">
-          {steps.map((s, i) => (
-            <Reveal className="step" key={s.title} delay={i * 0.12}>
-              <span className="step__n">{`0${i + 1}`}</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </Reveal>
-          ))}
+        <div className="how-split">
+          <div className="steps">
+            {steps.map((s, i) => (
+              <Reveal className="step" key={s.title} delay={i * 0.12}>
+                <span className="step__n">{`0${i + 1}`}</span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={0.15}>
+            <AppMockup />
+          </Reveal>
         </div>
-
       </div>
     </section>
   )
