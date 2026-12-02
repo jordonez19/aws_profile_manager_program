@@ -14,13 +14,10 @@ Requisitos:
         pip install boto3
 
 Uso:
-    python3 aws_profile_manager.py
-    (en Windows, doble clic si tienes Python asociado a .py, o:
-     py aws_profile_manager.py)
+    python3 app/aws_profile_manager.py
+    (en Windows: py app/aws_profile_manager.py)
 
-Instalacion: 
-    py -m pip install pyinstaller
-    py -m PyInstaller --onefile --windowed --name AWSProfileManager aws_profile_manager.py     
+Compilar a ejecutable: ver README.md
 """
 
 import configparser
@@ -220,8 +217,11 @@ class AWSProfileManager(tk.Tk):
         self.geometry("1020x800")
         self.minsize(860, 760)
         self.configure(bg="#f3f6fb")
-        resource_dir = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
-        icon_name = "aws-profile-manager-icon.ico" if sys.platform.startswith("win") else "aws-profile-manager-icon.png"
+        resource_dir = getattr(
+            sys, "_MEIPASS",
+            os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets"),
+        )
+        icon_name = "icon.ico" if sys.platform.startswith("win") else "icon.png"
         icon_path = os.path.join(resource_dir, icon_name)
         if os.path.isfile(icon_path):
             if sys.platform.startswith("win"):

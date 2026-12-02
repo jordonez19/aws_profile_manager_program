@@ -1,15 +1,10 @@
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
-.Python
-
-# Virtual environments
 .venv/
 venv/
-env/
 
-# Secrets and local AWS configuration
+# Secretos y configuración local de AWS
 .env
 .env.*
 !.env.example
@@ -17,19 +12,21 @@ env/
 /credentials
 /config
 
-# PyInstaller build outputs
+# Salidas de PyInstaller / Inno Setup
 /build/
 /dist/
-/AWSProfileManager.spec
+*.spec
 *.exe
 *.msi
 
-# Logs and temporary files
+# Landing
+landing/node_modules/
+landing/dist/
+
+# Logs, temporales y editores
 *.log
 *.tmp
 *.bak
-
-# Windows and editor files
 Thumbs.db
 Desktop.ini
 .vscode/
