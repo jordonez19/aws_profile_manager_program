@@ -15,7 +15,7 @@
     "title1": "Your AWS CLI profiles,",
     "title2": "without editing files by hand.",
     "lead": "Paste your <code>AWS_*</code> variables, save the profile and check the connection in seconds.",
-    "cta_download": "⬇ Download for free",
+    "cta_download": "Download for free",
     "cta_code": "View code",
     "meta": ["Windows · macOS · Linux", "English · Español", "App and terminal"]
   },
@@ -57,7 +57,7 @@
     "sub": "We detect your operating system, but you can pick another one.",
     "detected": "Detected: {{os}}",
     "for": "AWS Profile Manager for {{os}}",
-    "button": "⬇ Download {{file}}",
+    "button": "Download {{file}}",
     "windows": {
       "req": "Windows 10 / 11",
       "note": "If SmartScreen shows a warning, choose “More info → Run anyway” (the .exe is not code-signed).",
@@ -78,7 +78,7 @@
     "repo_title": "Prefer the source code?",
     "repo_text": "Clone it, read it, or build it yourself.",
     "repo_github": "View on GitHub",
-    "repo_zip": "⬇ Download repository (.zip)",
+    "repo_zip": "Download repository (.zip)",
     "repo_releases": "All releases"
   },
   "security": {
@@ -97,7 +97,7 @@
     "text": "MIT license: read it, modify it, improve it. Issues and pull requests are welcome.",
     "repo": "View repository",
     "issues": "Report an issue",
-    "contrib": ["⭐ Star the repo", "🐛 Report bugs", "🔧 Send a Pull Request"]
+    "contrib": ["Star the repo", "Report bugs", "Send a Pull Request"]
   },
   "footer": {
     "disclaimer": "Independent project, not affiliated with Amazon Web Services. AWS is a trademark of Amazon.com, Inc."

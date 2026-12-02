@@ -15,7 +15,7 @@
     "title1": "Tus perfiles de AWS CLI,",
     "title2": "sin editar archivos a mano.",
     "lead": "Pega tus variables <code>AWS_*</code>, guarda el perfil y comprueba la conexión en segundos.",
-    "cta_download": "⬇ Descargar gratis",
+    "cta_download": "Descargar gratis",
     "cta_code": "Ver código",
     "meta": ["Windows · macOS · Linux", "Español · English", "App y terminal"]
   },
@@ -57,7 +57,7 @@
     "sub": "Detectamos tu sistema operativo, pero puedes elegir otro.",
     "detected": "Detectado: {{os}}",
     "for": "AWS Profile Manager para {{os}}",
-    "button": "⬇ Descargar {{file}}",
+    "button": "Descargar {{file}}",
     "windows": {
       "req": "Windows 10 / 11",
       "note": "Si SmartScreen muestra una advertencia, elige “Más información → Ejecutar de todas formas” (el .exe no está firmado).",
@@ -78,7 +78,7 @@
     "repo_title": "¿Prefieres el código fuente?",
     "repo_text": "Clónalo, léelo o compílalo tú mismo.",
     "repo_github": "Ver en GitHub",
-    "repo_zip": "⬇ Descargar repositorio (.zip)",
+    "repo_zip": "Descargar repositorio (.zip)",
     "repo_releases": "Todas las versiones"
   },
   "security": {
@@ -97,7 +97,7 @@
     "text": "Licencia MIT: léelo, modifícalo y mejóralo. Los issues y pull requests son bienvenidos.",
     "repo": "Ver repositorio",
     "issues": "Informar de un problema",
-    "contrib": ["⭐ Dale una estrella", "🐛 Informa de errores", "🔧 Envía un Pull Request"]
+    "contrib": ["Dale una estrella", "Informa de errores", "Envía un Pull Request"]
   },
   "footer": {
     "disclaimer": "Proyecto independiente, no afiliado a Amazon Web Services. AWS es una marca de Amazon.com, Inc."

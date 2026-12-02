@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { Trans, useTranslation } from 'react-i18next'
+import { FaApple, FaGithub, FaLinux, FaWindows } from 'react-icons/fa6'
+import {
+  LuArchive, LuBug, LuClipboardPaste, LuDownload, LuGitPullRequest, LuLanguages,
+  LuListChecks, LuMonitorSmartphone, LuShieldCheck, LuStar,
+} from 'react-icons/lu'
 import { LANGUAGES } from './i18n.js'
 
 const REPO = 'https://github.com/jordonez19/aws_profile_manager_program'
@@ -30,13 +35,14 @@ const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.1, delayC
 const rise = { hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } } }
 
 /* ---------- Datos que no se traducen (archivos, iconos) ---------- */
-const FEATURE_ICONS = ['⚡', '🗂️', '✅', '🛡️', '💻', '🌐']
+const FEATURE_ICONS = [LuClipboardPaste, LuListChecks, LuShieldCheck, LuArchive, LuMonitorSmartphone, LuLanguages]
+const CONTRIB_ICONS = [LuStar, LuBug, LuGitPullRequest]
 
 const PLATFORMS = [
   {
     id: 'windows',
     name: 'Windows',
-    glyph: '🪟',
+    Glyph: FaWindows,
     files: [
       { key: 'setup', file: 'AWSProfileManager-Setup.exe', label: 'AWSProfileManager-Setup.exe', primary: true },
       { key: 'portable', file: 'AWSProfileManager-Windows-portable.exe' },
@@ -45,13 +51,13 @@ const PLATFORMS = [
   {
     id: 'mac',
     name: 'macOS',
-    glyph: '🍎',
+    Glyph: FaApple,
     files: [{ key: 'app', file: 'AWSProfileManager-macOS.zip', primary: true }],
   },
   {
     id: 'linux',
     name: 'Linux',
-    glyph: '🐧',
+    Glyph: FaLinux,
     files: [
       { key: 'bin', file: 'AWSProfileManager-Linux-x64.tar.gz', primary: true },
       { key: 'sh', file: 'aws_credentials.sh' },
@@ -68,13 +74,7 @@ function detectOS() {
   return 'windows'
 }
 
-function GithubIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
-    </svg>
-  )
-}
+const GithubIcon = () => <FaGithub size={18} aria-hidden="true" />
 
 /* ---------- Pantalla de carga ---------- */
 function Splash() {
@@ -264,7 +264,7 @@ function Hero() {
           </motion.p>
           <motion.div variants={rise} className="hero__cta">
             <a className="btn btn--primary" href="#download">
-              {t('hero.cta_download')}
+              <LuDownload size={18} aria-hidden="true" /> {t('hero.cta_download')}
             </a>
             <a className="btn btn--ghost" href={REPO} target="_blank" rel="noreferrer">
               <GithubIcon /> {t('hero.cta_code')}
@@ -311,7 +311,7 @@ function Features() {
         <div className="grid3">
           {items.map((f, i) => (
             <Reveal as="article" className="fcard" key={f.title} delay={(i % 3) * 0.1}>
-              <div className="fcard__icon">{FEATURE_ICONS[i]}</div>
+              <div className="fcard__icon">{(() => { const Icon = FEATURE_ICONS[i]; return <Icon size={22} aria-hidden="true" /> })()}</div>
               <h3>{f.title}</h3>
               <p>{f.text}</p>
             </Reveal>
@@ -414,7 +414,7 @@ function Downloads() {
             <p>{t(`download.${current.id}.req`)}</p>
           </div>
           <a className="btn btn--primary btn--lg" href={`${DL}/${main.file}`}>
-            {t('download.button', { file: label(current, main) })}
+            <LuDownload size={20} aria-hidden="true" /> {t('download.button', { file: label(current, main) })}
           </a>
         </Reveal>
 
@@ -422,7 +422,7 @@ function Downloads() {
           {PLATFORMS.map((p, i) => (
             <Reveal as="article" key={p.id} className={`os ${p.id === os ? 'os--on' : ''}`} delay={i * 0.1}>
               <div className="os__head">
-                <span className="os__glyph">{p.glyph}</span>
+                <span className="os__glyph"><p.Glyph size={26} aria-hidden="true" /></span>
                 <div>
                   <h3>{p.name}</h3>
                   <small>{t(`download.${p.id}.req`)}</small>
@@ -436,7 +436,7 @@ function Downloads() {
                         <b>{label(p, f)}</b>
                         <small>{t(`download.${p.id}.${f.key}.hint`)}</small>
                       </span>
-                      <span className="os__dl">⬇</span>
+                      <span className="os__dl"><LuDownload size={18} aria-hidden="true" /></span>
                     </a>
                   </li>
                 ))}
@@ -456,7 +456,7 @@ function Downloads() {
               <GithubIcon /> {t('download.repo_github')}
             </a>
             <a className="btn btn--ghost" href={`${REPO}/archive/refs/heads/master.zip`}>
-              {t('download.repo_zip')}
+              <LuDownload size={18} aria-hidden="true" /> {t('download.repo_zip')}
             </a>
             <a className="btn btn--ghost" href={`${REPO}/releases`} target="_blank" rel="noreferrer">
               {t('download.repo_releases')}
@@ -517,9 +517,14 @@ function OpenSource() {
           </a>
         </div>
         <ul className="contrib">
-          {t('oss.contrib', { returnObjects: true }).map((c) => (
-            <li key={c}>{c}</li>
-          ))}
+          {t('oss.contrib', { returnObjects: true }).map((c, i) => {
+            const Icon = CONTRIB_ICONS[i]
+            return (
+              <li key={c}>
+                <Icon size={16} aria-hidden="true" /> {c}
+              </li>
+            )
+          })}
         </ul>
       </Reveal>
     </section>
