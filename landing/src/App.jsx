@@ -278,9 +278,9 @@ function Hero() {
         </motion.div>
         <motion.div
           className="hero__visual"
-          initial={{ opacity: 0, y: 50, scale: 0.94 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.1, ease, delay: 1.0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, ease: 'easeOut', delay: 1.0 }}
         >
           <motion.img
             className="mascot"
@@ -289,8 +289,6 @@ function Hero() {
             width="1200"
             height="800"
             fetchPriority="high"
-            animate={{ y: [0, -12, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 2.2 }}
           />
         </motion.div>
       </div>

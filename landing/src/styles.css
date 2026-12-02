@@ -282,3 +282,21 @@ body { overflow-x: hidden; }
   mask-composite: intersect;
 }
 @media (max-width: 960px) { .mascot { width: min(100%, 480px); margin: 0; } }
+
+/* Mascota v3: imagen completa, sin recorte; los 4 bordes se difuminan suavemente */
+.mascot {
+  width: 100%; max-width: 640px; margin: 0;
+  mix-blend-mode: lighten;
+  filter: none;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 72%, transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 14%, #000 72%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+@media (max-width: 960px) { .mascot { max-width: 480px; } }
+.mascot { width: 130%; max-width: none; margin: -3% -15% -3%; }
+@media (max-width: 960px) { .mascot { width: 100%; max-width: 480px; margin: 0; } }
