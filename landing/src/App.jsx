@@ -30,7 +30,7 @@ const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.1, delayC
 const rise = { hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } } }
 
 /* ---------- Datos que no se traducen (archivos, iconos) ---------- */
-const FEATURE_ICONS = ['⚡', '🗂️', '✅', '🛡️', '🔒', '💻']
+const FEATURE_ICONS = ['⚡', '🗂️', '✅', '🛡️', '💻', '🌐']
 
 const PLATFORMS = [
   {
@@ -58,46 +58,6 @@ const PLATFORMS = [
     ],
   },
 ]
-
-const INTERNALS_CODE = [
-  `[mi-perfil]
-aws_access_key_id     = ASIA…
-aws_secret_access_key = ••••••••
-aws_session_token     = IQoJ…   `,
-  `[profile mi-perfil]
-region = us-east-1
-output = json
-
-[default]          `,
-]
-const INTERNALS_FILES = ['~/.aws/credentials', '~/.aws/config']
-
-// 'c' = clave i18n de comentario, 'p' = comando
-const INSTALL = {
-  exe: [
-    ['c', 'install.c.win'],
-    ['p', 'py -m pip install --upgrade pyinstaller boto3'],
-    ['p', 'py -m PyInstaller --noconfirm --clean --onefile --windowed `'],
-    ['', '  --name AWSProfileManager --icon assets/icon.ico `'],
-    ['', '  --add-data "assets/icon.ico;." `'],
-    ['', '  --add-data "assets/icon.png;." app/aws_profile_manager.py'],
-    ['p', '& "$env:LOCALAPPDATA\\Programs\\Inno Setup 6\\ISCC.exe" installer\\AWSProfileManager.iss'],
-  ],
-  py: [
-    ['c', 'install.c.any'],
-    ['p', `git clone ${REPO}.git`],
-    ['p', 'cd aws_profile_manager_program'],
-    ['p', 'pip install boto3   # {{opt}}'],
-    ['p', 'python app/aws_profile_manager.py'],
-  ],
-  sh: [
-    ['c', 'install.c.bash'],
-    ['p', 'bash scripts/aws_credentials.sh'],
-    ['c', 'install.c.global'],
-    ['p', 'cp scripts/aws_credentials.sh ~/bin/aws-creds && chmod +x ~/bin/aws-creds'],
-    ['p', 'aws-creds'],
-  ],
-}
 
 function detectOS() {
   if (typeof navigator === 'undefined') return 'windows'
@@ -341,34 +301,6 @@ function SectionHead({ eyebrow, title, sub }) {
   )
 }
 
-function Problem() {
-  const { t } = useTranslation()
-  return (
-    <section className="section section--tight">
-      <div className="container compare">
-        <Reveal className="compare__col compare__col--before">
-          <span className="tag tag--bad">{t('problem.before_tag')}</span>
-          <h3>{t('problem.before_title')}</h3>
-          <ul>
-            {t('problem.before_items', { returnObjects: true }).map((i) => (
-              <li key={i}>{i}</li>
-            ))}
-          </ul>
-        </Reveal>
-        <Reveal className="compare__col compare__col--after" delay={0.12}>
-          <span className="tag tag--good">{t('problem.after_tag')}</span>
-          <h3>{t('problem.after_title')}</h3>
-          <ul>
-            {t('problem.after_items', { returnObjects: true }).map((i) => (
-              <li key={i}>{i}</li>
-            ))}
-          </ul>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
-
 function Features() {
   const { t } = useTranslation()
   const items = t('features.items', { returnObjects: true })
@@ -393,12 +325,10 @@ function Features() {
 function How() {
   const { t } = useTranslation()
   const steps = t('how.steps', { returnObjects: true })
-  const internals = t('how.internals', { returnObjects: true })
-  const flow = t('how.flow', { returnObjects: true })
   return (
     <section className="section section--alt" id="how">
       <div className="container">
-        <SectionHead eyebrow={t('how.eyebrow')} title={t('how.title')} sub={t('how.sub')} />
+        <SectionHead eyebrow={t('how.eyebrow')} title={t('how.title')} />
         <div className="steps">
           {steps.map((s, i) => (
             <Reveal className="step" key={s.title} delay={i * 0.12}>
@@ -409,32 +339,6 @@ function How() {
           ))}
         </div>
 
-        <Reveal>
-          <h3 className="sub">{t('how.internals_title')}</h3>
-        </Reveal>
-        <div className="grid2">
-          {internals.map((it, i) => (
-            <Reveal className="code-card" key={INTERNALS_FILES[i]} delay={i * 0.1}>
-              <div className="code-card__bar">{INTERNALS_FILES[i]}</div>
-              <pre>
-                {INTERNALS_CODE[i]}
-                <span className="c-comment"># {it.comment}</span>
-              </pre>
-              <p>{it.text}</p>
-            </Reveal>
-          ))}
-        </div>
-
-        <Reveal className="flow">
-          {flow.map((f, i) => (
-            <span key={f.a} className="flow__item">
-              <span className="flow__node">
-                {f.a} <b>{f.b}</b>
-              </span>
-              {i < flow.length - 1 && <span className="flow__arrow">→</span>}
-            </span>
-          ))}
-        </Reveal>
       </div>
     </section>
   )
@@ -564,78 +468,13 @@ function Downloads() {
   )
 }
 
-function Install() {
-  const { t } = useTranslation()
-  const [tab, setTab] = useState('exe')
-  const [copied, setCopied] = useState(false)
-  const lines = INSTALL[tab].map(([kind, text]) => [
-    kind,
-    kind === 'c' ? t(text) : text.replace('{{opt}}', t('install.c.opt').replace('# ', '')),
-  ])
-
-  const copy = async () => {
-    const text = lines
-      .filter(([k]) => k !== 'c')
-      .map(([, l]) => l)
-      .join('\n')
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1600)
-    } catch {
-      /* el portapapeles puede no estar disponible */
-    }
-  }
-
-  return (
-    <section className="section section--alt" id="install">
-      <div className="container">
-        <SectionHead eyebrow={t('install.eyebrow')} title={t('install.title')} sub={t('install.sub')} />
-        <Reveal className="install">
-          <div className="tabs" role="tablist">
-            {Object.keys(INSTALL).map((k) => (
-              <button
-                key={k}
-                role="tab"
-                aria-selected={tab === k}
-                className={tab === k ? 'tab tab--on' : 'tab'}
-                onClick={() => setTab(k)}
-              >
-                {t(`install.tabs.${k}`)}
-              </button>
-            ))}
-          </div>
-          <div className="code-card code-card--install">
-            <div className="code-card__bar">
-              <span>{t(`install.tabs.${tab}`)}</span>
-              <button className="copy" onClick={copy}>
-                {copied ? t('install.copied') : t('install.copy')}
-              </button>
-            </div>
-            <pre>
-              {lines.map(([kind, line], i) => (
-                <span key={`${tab}-${i}`} className={kind === 'c' ? 'c-comment' : ''}>
-                  {kind === 'p' && <span className="c-prompt">$ </span>}
-                  {line}
-                  {'\n'}
-                </span>
-              ))}
-            </pre>
-          </div>
-          <p className="install__note">{t(`install.notes.${tab}`)}</p>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
-
 function Security() {
   const { t } = useTranslation()
   const items = t('security.items', { returnObjects: true })
   return (
     <section className="section">
       <div className="container">
-        <SectionHead eyebrow={t('security.eyebrow')} title={t('security.title')} sub={t('security.sub')} />
+        <SectionHead eyebrow={t('security.eyebrow')} title={t('security.title')} />
         <div className="grid3">
           {items.map((it, i) => (
             <Reveal className="fcard" key={it.title} delay={i * 0.1}>
@@ -649,7 +488,6 @@ function Security() {
         <Reveal className="note note--info">
           <b>{t('security.telemetry_title')}</b> {t('security.telemetry_text')}
         </Reveal>
-        <Reveal className="note note--warn">{t('security.disclaimer')}</Reveal>
       </div>
     </section>
   )
@@ -712,12 +550,10 @@ export default function App() {
       <Nav />
       <main>
         <Hero />
-        <Problem />
         <Features />
         <How />
         <Terminal />
         <Downloads />
-        <Install />
         <Security />
         <OpenSource />
       </main>
