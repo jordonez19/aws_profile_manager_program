@@ -46,7 +46,7 @@
       { "title": "Instant verification", "text": "Runs sts get-caller-identity with boto3 or the AWS CLI and shows the Account, UserId and ARN so you know the keys work." },
       { "title": "Backups before deleting", "text": "When deleting profiles you can create a timestamped copy of credentials and config. A wrong click never costs you anything." },
       { "title": "100% local", "text": "No servers, no telemetry, no accounts. It only reads and writes files on your own machine and honors AWS_SHARED_CREDENTIALS_FILE." },
-      { "title": "Window or terminal", "text": "A Tkinter desktop app for Windows, macOS and Linux, plus an interactive Bash version for those who live in the terminal." }
+      { "title": "Window or terminal", "text": "A Tkinter desktop app for Windows, macOS and Linux, plus an interactive Bash version for those who live in the terminal. Both come in English and Spanish." }
     ]
   },
   "how": {
@@ -80,7 +80,7 @@
       "Offers a backup before deleting",
       "Confirms with <code>aws sts get-caller-identity</code>"
     ],
-    "caption": "Actual script output (in Spanish)."
+    "caption": "Actual script output (Spanish). Also available in English with --lang en or the [L] option."
   },
   "download": {
     "eyebrow": "Downloads",

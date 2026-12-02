@@ -31,6 +31,7 @@ perfil y verifica la conexión con `sts get-caller-identity`.
 - **Backups:** copia con timestamp de `credentials` y `config` antes de borrar.
 - **Local:** sin servidores ni telemetría. Respeta `AWS_SHARED_CREDENTIALS_FILE` y `AWS_CONFIG_FILE`.
 - **Multiplataforma:** Windows, macOS y Linux, en ventana o en terminal.
+- **Español e inglés:** botones **ES / EN** en la app, `--lang en|es` (u opción `[L]`) en el script y selector de idioma en el instalador de Windows.
 
 ## Descargas
 
@@ -62,7 +63,8 @@ python app/aws_profile_manager.py
 Requiere AWS CLI y Python 3 (Git Bash, Linux o macOS).
 
 ```bash
-bash scripts/aws_credentials.sh
+bash scripts/aws_credentials.sh              # idioma automático según $LANG
+bash scripts/aws_credentials.sh --lang en    # English
 ```
 
 El menú muestra `[0] Limpiar profiles antiguos`, `[1] Crear un profile nuevo` y, desde

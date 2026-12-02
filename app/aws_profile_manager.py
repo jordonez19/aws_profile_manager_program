@@ -5,7 +5,7 @@ AWS Profile Manager
 ====================
 Aplicación de escritorio (multiplataforma: Windows, macOS, Linux) para
 gestionar profiles de AWS CLI: crear, actualizar, verificar y borrar,
-sin necesidad de usar la terminal.
+sin necesidad de usar la terminal. Interfaz en español e inglés (botones ES / EN).
 
 Requisitos:
     - Python 3.8+
@@ -21,6 +21,8 @@ Compilar a ejecutable: ver README.md
 """
 
 import configparser
+import json
+import locale
 import os
 import re
 import subprocess
@@ -197,7 +199,7 @@ def verify_identity(profile):
         capture_output=True, text=True, timeout=20,
     )
     if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or "No se pudo verificar la identidad.")
+        raise RuntimeError(result.stderr.strip() or tr("err_identity"))
     import json
     identity = json.loads(result.stdout)
     return {
@@ -205,6 +207,159 @@ def verify_identity(profile):
         "UserId": identity.get("UserId", ""),
         "Arn": identity.get("Arn", ""),
     }
+
+# ---------------------------------------------------------------------------
+# Idiomas / Languages (es, en)
+# ---------------------------------------------------------------------------
+LANG_FILE = os.path.join(os.path.expanduser("~"), ".aws-profile-manager.json")
+LANGUAGES = ("es", "en")
+CURRENT_LANG = "es"
+
+TR = {
+    "es": {
+        "subtitle": "Administra tus perfiles de AWS CLI  ·  credentials: {cred}  ·  config: {config}",
+        "profiles": "Perfiles",
+        "refresh": "Actualizar",
+        "new_profile": "＋  Nuevo perfil",
+        "delete_selected": "Borrar seleccionados",
+        "edit_profile": "Editar perfil",
+        "profile_name": "Nombre del perfil",
+        "quick_creds": "Credenciales rápidas",
+        "quick_hint": "Pega aquí las variables AWS_... o usa los campos de abajo.",
+        "session_token": "Session Token (opcional)",
+        "region": "Región",
+        "output_format": "Formato de salida",
+        "extract": "Extraer credenciales",
+        "save": "Guardar perfil",
+        "verify": "Verificar conexión",
+        "activity": "Actividad",
+        "no_boto3": (
+            "⚠ boto3 no está instalado: la verificación de conexión usará la "
+            "CLI de AWS si existe, o se omitirá. Para mejor soporte instala con:\n"
+            "    pip install boto3"
+        ),
+        "list_updated": "Lista de profiles actualizada.",
+        "new_title": "Nuevo profile",
+        "new_prompt": "Nombre del nuevo profile:",
+        "new_ready": "Listo para crear el profile '{name}'. Completa las credenciales y guarda.",
+        "no_creds_title": "No se encontraron credenciales",
+        "no_creds_msg": "No pude encontrar AWS_ACCESS_KEY_ID y AWS_SECRET_ACCESS_KEY en el texto pegado.",
+        "creds_extracted": "Credenciales extraídas del texto pegado.",
+        "missing_name_title": "Falta el nombre",
+        "missing_name_msg": "Indica un nombre de profile.",
+        "missing_creds_title": "Faltan credenciales",
+        "missing_creds_msg": "Access Key y Secret Key son obligatorios.",
+        "save_error": "Error al guardar",
+        "saved": "✔ Profile '{profile}' guardado. Access Key: {ak}  Secret Key: {sk}  Session Token: {token}",
+        "token_present": "presente",
+        "token_absent": "no incluido",
+        "nothing_title": "Nada seleccionado",
+        "nothing_msg": "Selecciona uno o más profiles de la lista para borrar.",
+        "confirm_title": "Confirmar borrado",
+        "confirm_msg": "¿Seguro que quieres borrar estos profiles?\n\n{names}",
+        "backup_title": "Backup",
+        "backup_msg": "¿Quieres guardar un backup de credentials/config antes de borrar?",
+        "delete_error": "Error al borrar",
+        "deleted_backup": "🗑️  Borrados: {names}. Backup con sufijo .bak.{suffix}",
+        "deleted_nobackup": "🗑️  Borrados: {names} (sin backup).",
+        "verifying": "Verificando conexión para '{profile}'…",
+        "verify_failed": "✖ No se pudo verificar la conexión: {err}",
+        "verify_ok": "✔ Conexión exitosa — Account: {account}  UserId: {userid}  Arn: {arn}",
+        "err_identity": "No se pudo verificar la identidad.",
+        "lang_changed": "Idioma cambiado a español.",
+    },
+    "en": {
+        "subtitle": "Manage your AWS CLI profiles  ·  credentials: {cred}  ·  config: {config}",
+        "profiles": "Profiles",
+        "refresh": "Refresh",
+        "new_profile": "＋  New profile",
+        "delete_selected": "Delete selected",
+        "edit_profile": "Edit profile",
+        "profile_name": "Profile name",
+        "quick_creds": "Quick credentials",
+        "quick_hint": "Paste the AWS_... variables here or use the fields below.",
+        "session_token": "Session Token (optional)",
+        "region": "Region",
+        "output_format": "Output format",
+        "extract": "Extract credentials",
+        "save": "Save profile",
+        "verify": "Verify connection",
+        "activity": "Activity",
+        "no_boto3": (
+            "⚠ boto3 is not installed: connection checks will use the AWS CLI "
+            "if available, or be skipped. For better support install it with:\n"
+            "    pip install boto3"
+        ),
+        "list_updated": "Profile list refreshed.",
+        "new_title": "New profile",
+        "new_prompt": "New profile name:",
+        "new_ready": "Ready to create profile '{name}'. Fill in the credentials and save.",
+        "no_creds_title": "No credentials found",
+        "no_creds_msg": "Could not find AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in the pasted text.",
+        "creds_extracted": "Credentials extracted from the pasted text.",
+        "missing_name_title": "Missing name",
+        "missing_name_msg": "Enter a profile name.",
+        "missing_creds_title": "Missing credentials",
+        "missing_creds_msg": "Access Key and Secret Key are required.",
+        "save_error": "Error while saving",
+        "saved": "✔ Profile '{profile}' saved. Access Key: {ak}  Secret Key: {sk}  Session Token: {token}",
+        "token_present": "present",
+        "token_absent": "not included",
+        "nothing_title": "Nothing selected",
+        "nothing_msg": "Select one or more profiles from the list to delete.",
+        "confirm_title": "Confirm deletion",
+        "confirm_msg": "Are you sure you want to delete these profiles?\n\n{names}",
+        "backup_title": "Backup",
+        "backup_msg": "Do you want to back up credentials/config before deleting?",
+        "delete_error": "Error while deleting",
+        "deleted_backup": "🗑️  Deleted: {names}. Backup saved with suffix .bak.{suffix}",
+        "deleted_nobackup": "🗑️  Deleted: {names} (no backup).",
+        "verifying": "Verifying connection for '{profile}'…",
+        "verify_failed": "✖ Could not verify the connection: {err}",
+        "verify_ok": "✔ Connection successful — Account: {account}  UserId: {userid}  Arn: {arn}",
+        "err_identity": "Could not verify the identity.",
+        "lang_changed": "Language changed to English.",
+    },
+}
+
+
+def tr(key, **kwargs):
+    text = TR.get(CURRENT_LANG, TR["es"]).get(key) or TR["es"][key]
+    return text.format(**kwargs) if kwargs else text
+
+
+def detect_language():
+    """Idioma guardado por el usuario; si no hay, el del sistema (es/en)."""
+    try:
+        with open(LANG_FILE, encoding="utf-8") as f:
+            saved = json.load(f).get("lang")
+        if saved in LANGUAGES:
+            return saved
+    except (OSError, ValueError):
+        pass
+    candidates = [os.environ.get(v, "") for v in ("LC_ALL", "LC_MESSAGES", "LANG")]
+    try:
+        candidates.append(locale.getlocale()[0] or "")
+    except (ValueError, TypeError):
+        pass
+    for c in candidates:
+        if c.lower().startswith(("es", "spanish")):
+            return "es"
+        if c.lower().startswith(("en", "english")):
+            return "en"
+    return "en"
+
+
+def set_language(lang, save=True):
+    global CURRENT_LANG
+    CURRENT_LANG = lang if lang in LANGUAGES else "es"
+    if not save:
+        return
+    try:
+        with open(LANG_FILE, "w", encoding="utf-8") as f:
+            json.dump({"lang": CURRENT_LANG}, f)
+    except OSError:
+        pass  # no es crítico
 
 
 # ---------------------------------------------------------------------------
@@ -235,11 +390,7 @@ class AWSProfileManager(tk.Tk):
         self.refresh_profiles()
 
         if not HAS_BOTO3:
-            self.log(
-                "⚠ boto3 no está instalado: la verificación de conexión usará la "
-                "CLI de AWS si existe, o se omitirá. Para mejor soporte instala con:\n"
-                "    pip install boto3"
-            )
+            self.log(tr("no_boto3"))
 
     # -- estilo ------------------------------------------------------------
     def _build_style(self):
@@ -290,9 +441,19 @@ class AWSProfileManager(tk.Tk):
         ttk.Label(header, text="AWS Profile Manager", style="Header.TLabel").pack(anchor="w")
         ttk.Label(
             header,
-            text=f"Administra tus perfiles de AWS CLI  ·  credentials: {CRED_FILE}  ·  config: {CONFIG_FILE}",
+            text=tr("subtitle", cred=CRED_FILE, config=CONFIG_FILE),
             style="SubHeader.TLabel",
         ).pack(anchor="w", pady=(4, 0))
+
+        # Selector de idioma (arriba a la derecha)
+        lang_box = ttk.Frame(header)
+        lang_box.place(relx=1.0, x=0, y=2, anchor="ne")
+        for code in LANGUAGES:
+            ttk.Button(
+                lang_box, text=code.upper(), width=4,
+                style="Primary.TButton" if code == CURRENT_LANG else "Secondary.TButton",
+                command=lambda c=code: self._change_language(c),
+            ).pack(side="left", padx=(4, 0))
 
         body = ttk.Frame(self, padding=(24, 4, 24, 16))
         body.grid(row=1, column=0, sticky="nsew")
@@ -306,7 +467,7 @@ class AWSProfileManager(tk.Tk):
         left.columnconfigure(0, weight=1)
         left.rowconfigure(1, weight=1)
 
-        ttk.Label(left, text="Perfiles", style="CardTitle.TLabel").grid(
+        ttk.Label(left, text=tr("profiles"), style="CardTitle.TLabel").grid(
             row=0, column=0, sticky="w", pady=(0, 10)
         )
 
@@ -330,11 +491,11 @@ class AWSProfileManager(tk.Tk):
 
         btn_row = ttk.Frame(left, style="Inner.TFrame")
         btn_row.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(12, 0))
-        ttk.Button(btn_row, text="Actualizar", style="Secondary.TButton",
+        ttk.Button(btn_row, text=tr("refresh"), style="Secondary.TButton",
                    command=self.refresh_profiles).pack(fill="x", pady=(0, 6))
-        ttk.Button(btn_row, text="＋  Nuevo perfil", style="Secondary.TButton",
+        ttk.Button(btn_row, text=tr("new_profile"), style="Secondary.TButton",
                    command=self._new_profile).pack(fill="x", pady=(0, 6))
-        ttk.Button(btn_row, text="Borrar seleccionados", style="Danger.TButton",
+        ttk.Button(btn_row, text=tr("delete_selected"), style="Danger.TButton",
                    command=self._delete_selected).pack(fill="x")
 
         # ---- columna derecha: detalle / edición ----
@@ -342,21 +503,20 @@ class AWSProfileManager(tk.Tk):
         right.grid(row=0, column=1, sticky="nsew")
         right.columnconfigure(1, weight=1)
 
-        ttk.Label(right, text="Editar perfil", style="CardTitle.TLabel").grid(
+        ttk.Label(right, text=tr("edit_profile"), style="CardTitle.TLabel").grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 10)
         )
-        ttk.Label(right, text="Nombre del perfil", style="Field.TLabel").grid(
+        ttk.Label(right, text=tr("profile_name"), style="Field.TLabel").grid(
             row=1, column=0, sticky="w", pady=4, padx=(0, 12)
         )
         self.profile_var = tk.StringVar()
         self.profile_entry = ttk.Entry(right, textvariable=self.profile_var)
         self.profile_entry.grid(row=1, column=1, sticky="ew", pady=4)
 
-        ttk.Label(right, text="Credenciales rápidas", style="Field.TLabel").grid(
+        ttk.Label(right, text=tr("quick_creds"), style="Field.TLabel").grid(
             row=2, column=0, columnspan=2, sticky="w", pady=(8, 3)
         )
-        ttk.Label(right, text="Pega aquí las variables AWS_... o usa los campos de abajo.",
-                  style="Hint.TLabel").grid(
+        ttk.Label(right, text=tr("quick_hint"), style="Hint.TLabel").grid(
             row=3, column=0, columnspan=2, sticky="w", pady=(0, 4)
         )
         # Caja redimensionable: alto inicial fijo, se agranda arrastrando la barra inferior
@@ -403,21 +563,21 @@ class AWSProfileManager(tk.Tk):
             row=1, column=1, sticky="ew", pady=2
         )
 
-        ttk.Label(form, text="Session Token (opcional)", style="Field.TLabel").grid(
+        ttk.Label(form, text=tr("session_token"), style="Field.TLabel").grid(
             row=2, column=0, sticky="w", pady=2, padx=(0, 12)
         )
         ttk.Entry(form, textvariable=self.session_token_var, show="•").grid(
             row=2, column=1, sticky="ew", pady=2
         )
 
-        ttk.Label(form, text="Región", style="Field.TLabel").grid(
+        ttk.Label(form, text=tr("region"), style="Field.TLabel").grid(
             row=3, column=0, sticky="w", pady=2, padx=(0, 12)
         )
         ttk.Entry(form, textvariable=self.region_var).grid(
             row=3, column=1, sticky="ew", pady=2
         )
 
-        ttk.Label(form, text="Formato de salida", style="Field.TLabel").grid(
+        ttk.Label(form, text=tr("output_format"), style="Field.TLabel").grid(
             row=4, column=0, sticky="w", pady=2, padx=(0, 12)
         )
         output_combo = ttk.Combobox(form, textvariable=self.output_var, values=["json", "text", "table"], state="readonly")
@@ -425,11 +585,11 @@ class AWSProfileManager(tk.Tk):
 
         action_row = ttk.Frame(right, style="Inner.TFrame", padding=(10, 0))
         action_row.grid(row=6, column=0, columnspan=2, sticky="ew", pady=(10, 0))
-        ttk.Button(action_row, text="Extraer credenciales", style="Secondary.TButton",
+        ttk.Button(action_row, text=tr("extract"), style="Secondary.TButton",
                    command=self._parse_pasted).pack(side="left")
-        ttk.Button(action_row, text="Guardar perfil", style="Primary.TButton",
+        ttk.Button(action_row, text=tr("save"), style="Primary.TButton",
                    command=self._save_profile).pack(side="left", padx=(8, 0))
-        self.verify_btn = ttk.Button(action_row, text="Verificar conexión", style="Secondary.TButton",
+        self.verify_btn = ttk.Button(action_row, text=tr("verify"), style="Secondary.TButton",
                                      command=self._verify_connection_async)
         self.verify_btn.pack(side="left", padx=(8, 0))
 
@@ -440,7 +600,7 @@ class AWSProfileManager(tk.Tk):
         self._update_verify_state()
 
         # ---- log / resultados ----
-        ttk.Label(self, text="Actividad", style="Section.TLabel").grid(
+        ttk.Label(self, text=tr("activity"), style="Section.TLabel").grid(
             row=2, column=0, sticky="w", padx=24, pady=(0, 6)
         )
         log_frame = ttk.Frame(self, padding=(24, 0, 24, 20))
@@ -453,6 +613,43 @@ class AWSProfileManager(tk.Tk):
             relief="flat", font=("Consolas", 9), padx=12, pady=10,
         )
         self.log_box.grid(row=0, column=0, sticky="nsew")
+
+    # -- cambio de idioma ----------------------------------------------------
+    def _change_language(self, lang):
+        """Reconstruye la interfaz en otro idioma conservando lo escrito."""
+        if lang == CURRENT_LANG:
+            return
+        state = {
+            "profile": self.profile_var.get(),
+            "access": self.access_key_var.get(),
+            "secret": self.secret_key_var.get(),
+            "token": self.session_token_var.get(),
+            "region": self.region_var.get(),
+            "output": self.output_var.get(),
+            "paste": self.paste_box.get("1.0", "end-1c"),
+            "log": self.log_box.get("1.0", "end-1c"),
+            "selection": list(self.listbox.curselection()),
+        }
+        set_language(lang)
+        for child in self.winfo_children():
+            child.destroy()
+        self._build_layout()
+
+        self.profile_var.set(state["profile"])
+        self.access_key_var.set(state["access"])
+        self.secret_key_var.set(state["secret"])
+        self.session_token_var.set(state["token"])
+        self.region_var.set(state["region"])
+        self.output_var.set(state["output"])
+        self.paste_box.insert("1.0", state["paste"])
+        self.log_box.config(state="normal")
+        self.log_box.insert("1.0", state["log"])  # ya termina en salto de línea
+        self.log_box.config(state="disabled")
+        self._fill_profiles()
+        for i in state["selection"]:
+            self.listbox.selection_set(i)
+        self._update_verify_state()
+        self.log(tr("lang_changed"))
 
     def _is_profile_saved(self):
         """True si el perfil existe en disco y el formulario coincide con lo guardado."""
@@ -489,12 +686,15 @@ class AWSProfileManager(tk.Tk):
         self.log_box.config(state="disabled")
 
     # -- acciones ------------------------------------------------------------
-    def refresh_profiles(self):
+    def _fill_profiles(self):
         self.listbox.delete(0, "end")
         for p in read_profiles():
             label = f"{p}  (default)" if p == "default" else p
             self.listbox.insert("end", label)
-        self.log("Lista de profiles actualizada.")
+
+    def refresh_profiles(self):
+        self._fill_profiles()
+        self.log(tr("list_updated"))
         if hasattr(self, "verify_btn"):
             self._update_verify_state()
 
@@ -520,7 +720,7 @@ class AWSProfileManager(tk.Tk):
         self.paste_box.delete("1.0", "end")
 
     def _new_profile(self):
-        name = simpledialog.askstring("Nuevo profile", "Nombre del nuevo profile:", parent=self)
+        name = simpledialog.askstring(tr("new_title"), tr("new_prompt"), parent=self)
         if not name:
             return
         name = name.strip()
@@ -533,22 +733,19 @@ class AWSProfileManager(tk.Tk):
         self.region_var.set(DEFAULT_REGION)
         self.output_var.set(DEFAULT_OUTPUT)
         self.paste_box.delete("1.0", "end")
-        self.log(f"Listo para crear el profile '{name}'. Completa las credenciales y guarda.")
+        self.log(tr("new_ready", name=name))
 
     def _parse_pasted(self):
         text = self.paste_box.get("1.0", "end")
         parsed = parse_pasted_credentials(text)
         if not parsed["access_key"] or not parsed["secret_key"]:
-            messagebox.showwarning(
-                "No se encontraron credenciales",
-                "No pude encontrar AWS_ACCESS_KEY_ID y AWS_SECRET_ACCESS_KEY en el texto pegado.",
-            )
+            messagebox.showwarning(tr("no_creds_title"), tr("no_creds_msg"))
             return
         self.access_key_var.set(parsed["access_key"])
         self.secret_key_var.set(parsed["secret_key"])
         self.session_token_var.set(parsed["session_token"])
         self.paste_box.delete("1.0", "end")
-        self.log("Credenciales extraídas del texto pegado.")
+        self.log(tr("creds_extracted"))
 
     def _save_profile(self):
         profile = self.profile_var.get().strip()
@@ -559,77 +756,71 @@ class AWSProfileManager(tk.Tk):
         output = self.output_var.get().strip() or DEFAULT_OUTPUT
 
         if not profile:
-            messagebox.showerror("Falta el nombre", "Indica un nombre de profile.")
+            messagebox.showerror(tr("missing_name_title"), tr("missing_name_msg"))
             return
         if not access_key or not secret_key:
-            messagebox.showerror("Faltan credenciales", "Access Key y Secret Key son obligatorios.")
+            messagebox.showerror(tr("missing_creds_title"), tr("missing_creds_msg"))
             return
 
         try:
             write_profile(profile, access_key, secret_key, session_token, region, output)
         except OSError as e:
-            messagebox.showerror("Error al guardar", str(e))
+            messagebox.showerror(tr("save_error"), str(e))
             return
 
-        self.log(
-            f"✔ Profile '{profile}' guardado. "
-            f"Access Key: {mask(access_key)}  Secret Key: {mask(secret_key)}  "
-            f"Session Token: {'presente' if session_token else 'no incluido'}"
-        )
+        self.log(tr(
+            "saved", profile=profile, ak=mask(access_key), sk=mask(secret_key),
+            token=tr("token_present") if session_token else tr("token_absent"),
+        ))
         self.refresh_profiles()
 
     def _delete_selected(self):
         names = self._selected_profile_names()
         if not names:
-            messagebox.showinfo("Nada seleccionado", "Selecciona uno o más profiles de la lista para borrar.")
+            messagebox.showinfo(tr("nothing_title"), tr("nothing_msg"))
             return
 
-        if not messagebox.askyesno(
-            "Confirmar borrado",
-            f"¿Seguro que quieres borrar estos profiles?\n\n{', '.join(names)}",
-        ):
+        if not messagebox.askyesno(tr("confirm_title"), tr("confirm_msg", names=", ".join(names))):
             return
 
-        make_backup = messagebox.askyesno(
-            "Backup",
-            "¿Quieres guardar un backup de credentials/config antes de borrar?",
-        )
+        make_backup = messagebox.askyesno(tr("backup_title"), tr("backup_msg"))
 
         try:
             backup_suffix = delete_profiles(names, make_backup=make_backup)
         except OSError as e:
-            messagebox.showerror("Error al borrar", str(e))
+            messagebox.showerror(tr("delete_error"), str(e))
             return
 
         if backup_suffix:
-            self.log(f"🗑️  Borrados: {', '.join(names)}. Backup con sufijo .bak.{backup_suffix}")
+            self.log(tr("deleted_backup", names=", ".join(names), suffix=backup_suffix))
         else:
-            self.log(f"🗑️  Borrados: {', '.join(names)} (sin backup).")
+            self.log(tr("deleted_nobackup", names=", ".join(names)))
         self.refresh_profiles()
 
     def _verify_connection_async(self):
         profile = self.profile_var.get().strip()
         if not self._is_profile_saved():
             return
-        self.log(f"Verificando conexión para '{profile}'…")
+        self.log(tr("verifying", profile=profile))
         threading.Thread(target=self._verify_connection, args=(profile,), daemon=True).start()
 
     def _verify_connection(self, profile):
         try:
             identity = verify_identity(profile)
         except Exception as e:  # noqa: BLE001 - queremos mostrar cualquier error al usuario
-            self.after(0, lambda: self.log(f"✖ No se pudo verificar la conexión: {e}"))
+            self.after(0, lambda: self.log(tr("verify_failed", err=e)))
             return
         self.after(
             0,
-            lambda: self.log(
-                "✔ Conexión exitosa — "
-                f"Account: {identity['Account']}  UserId: {identity['UserId']}  Arn: {identity['Arn']}"
-            ),
+            lambda: self.log(tr(
+                "verify_ok", account=identity["Account"],
+                userid=identity["UserId"], arn=identity["Arn"],
+            )),
         )
 
 
 def main():
+    set_language(detect_language(), save=False)
     app = AWSProfileManager()
     app.mainloop()
 

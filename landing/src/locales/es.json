@@ -46,7 +46,7 @@
       { "title": "Verificación inmediata", "text": "Ejecuta sts get-caller-identity con boto3 o con la AWS CLI y muestra Account, UserId y ARN para confirmar que las claves funcionan." },
       { "title": "Respaldos antes de eliminar", "text": "Al borrar perfiles puedes generar una copia con fecha y hora de credentials y config. Nada se pierde por un clic equivocado." },
       { "title": "100 % local", "text": "Sin servidores, sin telemetría, sin cuentas. Solo lee y escribe los archivos de tu propio equipo y respeta AWS_SHARED_CREDENTIALS_FILE." },
-      { "title": "Ventana o terminal", "text": "Aplicación de escritorio en Tkinter para Windows, macOS y Linux, y una versión en Bash interactiva para quien prefiere la terminal." }
+      { "title": "Ventana o terminal", "text": "Aplicación de escritorio en Tkinter para Windows, macOS y Linux, y una versión en Bash interactiva para quien prefiere la terminal. Ambas están en español e inglés." }
     ]
   },
   "how": {
@@ -80,7 +80,7 @@
       "Ofrece un respaldo antes de eliminar",
       "Confirma con <code>aws sts get-caller-identity</code>"
     ],
-    "caption": "Salida real del script (en español)."
+    "caption": "Salida real del script. También disponible en inglés con --lang en o la opción [L]."
   },
   "download": {
     "eyebrow": "Descargas",

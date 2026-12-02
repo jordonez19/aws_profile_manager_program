@@ -1,6 +1,9 @@
 ; Se compila desde la raíz del repo:  ISCC installer\AWSProfileManager.iss
 ; Versión opcional por CLI:          ISCC /DMyAppVersion=1.2.3 installer\AWSProfileManager.iss
 ; Las rutas son relativas a este archivo.
+;
+; Idiomas: el asistente pregunta el idioma al iniciar (Español / English) y
+; preselecciona el del sistema. Spanish.isl viene incluido con Inno Setup 6.
 #define MyAppName "AWS Profile Manager"
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
@@ -23,9 +26,23 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 PrivilegesRequired=lowest
+ShowLanguageDialog=yes
+UsePreviousLanguage=no
+
+[Languages]
+Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
+
+[CustomMessages]
+english.DesktopIcon=Create a desktop shortcut
+english.ExtraIcons=Additional shortcuts:
+english.LaunchApp=Launch AWS Profile Manager
+spanish.DesktopIcon=Crear un acceso directo en el escritorio
+spanish.ExtraIcons=Accesos directos adicionales:
+spanish.LaunchApp=Iniciar AWS Profile Manager
 
 [Tasks]
-Name: "desktopicon"; Description: "Crear un acceso directo en el escritorio"; GroupDescription: "Accesos directos adicionales:"; Flags: unchecked
+Name: "desktopicon"; Description: "{cm:DesktopIcon}"; GroupDescription: "{cm:ExtraIcons}"; Flags: unchecked
 
 [Files]
 Source: "..\dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
@@ -33,3 +50,6 @@ Source: "..\dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Run]
+Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent
