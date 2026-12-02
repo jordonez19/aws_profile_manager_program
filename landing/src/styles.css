@@ -232,3 +232,17 @@ h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); letter-spacing: -0.02em; line-heig
 .repo-bar b { color: var(--text); }
 .repo-bar__actions { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 960px) { .osgrid { grid-template-columns: 1fr; } }
+
+/* ---------- i18n / motion ---------- */
+.splash { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 28px; background: var(--bg); }
+.splash__bar { width: 140px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--sky), var(--indigo)); transform-origin: left; }
+.nav__right { display: flex; align-items: center; gap: 12px; }
+.lang { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.04); }
+.lang__btn { font: inherit; font-size: .78rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); background: transparent; border: 0; padding: 5px 11px; border-radius: 7px; cursor: pointer; transition: background .15s, color .15s; }
+.lang__btn:hover { color: #fff; }
+.lang__btn--on { background: linear-gradient(135deg, var(--sky), var(--blue)); color: #fff; }
+.flow__item { display: inline-flex; align-items: center; gap: 12px; }
+.caption { text-align: center; color: var(--muted); font-size: .8rem; margin: 12px 0 0; }
+.note { margin: 20px 0 0; padding: 16px 20px; border-radius: 0 12px 12px 0; color: var(--muted); font-size: .92rem; border-left: 3px solid var(--orange); background: rgba(251,146,60,.07); }
+.note b { color: var(--text); }
+.note--info { border-color: var(--sky); background: rgba(56,189,248,.07); margin-top: 28px; }

@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "title": "AWS Profile Manager: administra tus perfiles de AWS CLI sin complicaciones",
+    "description": "Aplicación de escritorio y script de terminal de código abierto para crear, editar, verificar y eliminar perfiles de AWS CLI. Pega tus variables AWS_* y listo."
+  },
+  "nav": {
+    "features": "Características",
+    "how": "Cómo funciona",
+    "download": "Descargas",
+    "opensource": "Código abierto",
+    "language": "Idioma"
+  },
+  "hero": {
+    "pill": "Código abierto · Licencia MIT · Sin telemetría",
+    "title1": "Tus perfiles de AWS CLI,",
+    "title2": "sin editar archivos a mano.",
+    "lead": "AWS Profile Manager crea, edita, verifica y elimina perfiles en <code>~/.aws/credentials</code> y <code>~/.aws/config</code>. Pega tus variables <code>AWS_*</code>, guarda y comprueba la conexión en segundos.",
+    "cta_download": "⬇ Descargar gratis",
+    "cta_code": "Ver código",
+    "meta": ["Windows · macOS · Linux", "Python + Tkinter", "Aplicación y terminal"]
+  },
+  "problem": {
+    "before_tag": "Antes",
+    "before_title": "Copiar, pegar y esperar que funcione",
+    "before_items": [
+      "Abrir credentials y config con un editor de texto",
+      "Recordar que en config la sección es [profile nombre]",
+      "Un token vencido olvidado rompe tu sesión",
+      "Borrar un perfil sin respaldo… y se pierde"
+    ],
+    "after_tag": "Con AWS Profile Manager",
+    "after_title": "Pegar, guardar, verificar",
+    "after_items": [
+      "Un bloque pegado rellena todos los campos",
+      "Escribe ambos archivos con el formato correcto",
+      "Reemplaza o elimina el session token anterior",
+      "Respaldo con fecha y hora antes de eliminar"
+    ]
+  },
+  "features": {
+    "eyebrow": "Características",
+    "title": "Todo lo que necesitas, nada de lo que no",
+    "items": [
+      { "title": "Pega y guarda", "text": "Pega el bloque export AWS_ACCESS_KEY_ID=… que te entrega AWS SSO y la app extrae la Access Key, la Secret y el Session Token por ti." },
+      { "title": "Todos tus perfiles a la vista", "text": "Lista, crea, edita y elimina perfiles de ~/.aws/credentials y ~/.aws/config desde una sola ventana, sin abrir un editor." },
+      { "title": "Verificación inmediata", "text": "Ejecuta sts get-caller-identity con boto3 o con la AWS CLI y muestra Account, UserId y ARN para confirmar que las claves funcionan." },
+      { "title": "Respaldos antes de eliminar", "text": "Al borrar perfiles puedes generar una copia con fecha y hora de credentials y config. Nada se pierde por un clic equivocado." },
+      { "title": "100 % local", "text": "Sin servidores, sin telemetría, sin cuentas. Solo lee y escribe los archivos de tu propio equipo y respeta AWS_SHARED_CREDENTIALS_FILE." },
+      { "title": "Ventana o terminal", "text": "Aplicación de escritorio en Tkinter para Windows, macOS y Linux, y una versión en Bash interactiva para quien prefiere la terminal." }
+    ]
+  },
+  "how": {
+    "eyebrow": "Cómo funciona",
+    "title": "Tres pasos, sin fricción",
+    "sub": "Por dentro es simple a propósito: archivos INI estándar de AWS y un par de llamadas a STS.",
+    "steps": [
+      { "title": "Pega tus variables", "text": "Copia el bloque de exports desde tu consola de AWS y pégalo en “Credenciales rápidas”. Acepta export VAR=valor, VAR=valor y VAR = \"valor\"." },
+      { "title": "Extrae y guarda", "text": "Una expresión regular localiza las tres claves, el texto pegado se borra de la pantalla y el perfil se escribe en credentials y config con región y formato de salida." },
+      { "title": "Verifica la conexión", "text": "Con un clic se consulta STS en un hilo aparte (la interfaz no se congela) y ves a qué cuenta e identidad pertenece el perfil." }
+    ],
+    "internals_title": "Qué escribe exactamente",
+    "internals": [
+      { "comment": "solo si existe", "text": "Se lee y escribe con configparser. Si no hay token, se elimina el anterior para no dejar sesiones vencidas. En sistemas POSIX el archivo queda con chmod 600." },
+      { "comment": "el perfil default no lleva prefijo", "text": "La región y el formato de salida van en config, con la convención de AWS: la sección es [profile nombre], excepto default." }
+    ],
+    "flow": [
+      { "a": "Variables", "b": "AWS_*" },
+      { "a": "Parser", "b": "regex" },
+      { "a": "Escribe", "b": "credentials + config" },
+      { "a": "STS", "b": "get-caller-identity" }
+    ]
+  },
+  "terminal": {
+    "eyebrow": "Versión de terminal",
+    "title": "¿Prefieres la consola? También.",
+    "sub": "scripts/aws_credentials.sh ofrece el mismo flujo en Bash: menú interactivo, colores que se desactivan con NO_COLOR y verificación automática al guardar.",
+    "checks": [
+      "<code>[0]</code> limpia perfiles: por número, <code>todos</code> o <code>todo-absoluto</code>",
+      "<code>[1]</code> crea uno nuevo pegando el bloque de exports",
+      "Ofrece un respaldo antes de eliminar",
+      "Confirma con <code>aws sts get-caller-identity</code>"
+    ],
+    "caption": "Salida real del script (en español)."
+  },
+  "download": {
+    "eyebrow": "Descargas",
+    "title": "Descarga para tu sistema",
+    "sub": "Detectamos tu sistema operativo, pero puedes elegir cualquier otro.",
+    "detected": "Detectado: {{os}}",
+    "for": "AWS Profile Manager para {{os}}",
+    "button": "⬇ Descargar {{file}}",
+    "windows": {
+      "req": "Windows 10 / 11",
+      "note": "Si SmartScreen muestra una advertencia, elige “Más información → Ejecutar de todas formas” (el .exe no está firmado).",
+      "setup": { "label": "Instalador (.exe)", "hint": "Recomendado · no requiere permisos de administrador" },
+      "portable": { "label": "Portable (.exe)", "hint": "Un solo archivo, sin instalar" }
+    },
+    "mac": {
+      "req": "macOS 11+ · Apple Silicon",
+      "note": "La app no está firmada: la primera vez haz clic con el botón derecho → Abrir. En Macs Intel usa la opción “Desde el código”.",
+      "app": { "label": "AWSProfileManager.app (.zip)", "hint": "Descomprime y arrastra a Aplicaciones" }
+    },
+    "linux": {
+      "req": "x86_64 · requiere Tk",
+      "note": "Si falta Tk: sudo apt install python3-tk (o el equivalente de tu distribución).",
+      "bin": { "label": "Binario (.tar.gz)", "hint": "Extrae con tar -xzf y ejecuta ./AWSProfileManager" },
+      "sh": { "label": "Script Bash (.sh)", "hint": "Versión de terminal, también para macOS" }
+    },
+    "repo_title": "¿Prefieres el código fuente?",
+    "repo_text": "Clona el repositorio, revisa cada línea o compílalo tú mismo.",
+    "repo_github": "Ver en GitHub",
+    "repo_zip": "⬇ Descargar repositorio (.zip)",
+    "repo_releases": "Todas las versiones"
+  },
+  "install": {
+    "eyebrow": "Desde el código",
+    "title": "Compílalo o ejecútalo tú mismo",
+    "sub": "Para desarrolladores, Macs Intel u otras distribuciones: tres caminos, el mismo resultado.",
+    "copy": "Copiar",
+    "copied": "¡Copiado!",
+    "tabs": { "exe": "Instalador Windows", "py": "Desde Python", "sh": "Terminal (Bash)" },
+    "c": {
+      "win": "# Requisito: Windows + Python 3.8+ (comando py)",
+      "any": "# Funciona en Windows, macOS y Linux",
+      "bash": "# Requiere AWS CLI + Python 3 (Git Bash, Linux o macOS)",
+      "global": "# Opcional: dejarlo como comando global",
+      "opt": "# opcional"
+    },
+    "notes": {
+      "exe": "Genera dist\\AWSProfileManager.exe y un instalador que no requiere permisos de administrador.",
+      "py": "boto3 es opcional: sin él, la app usa el comando aws si está en el PATH.",
+      "sh": "Menú interactivo: [0] limpiar perfiles, [1] crear uno nuevo y el resto son tus perfiles."
+    }
+  },
+  "security": {
+    "eyebrow": "Seguridad y transparencia",
+    "title": "Tus credenciales no salen de tu equipo",
+    "sub": "Es una herramienta pequeña y legible. Puedes auditarla completa en una tarde.",
+    "items": [
+      { "title": "Sin red, salvo STS", "text": "La única llamada de red es <code>sts get-caller-identity</code>, y solo cuando pulsas “Verificar conexión”." },
+      { "title": "Valores enmascarados", "text": "Las claves se muestran como <code>ASIA••••••••Q7XP</code> y el texto pegado se borra después de extraerlo." },
+      { "title": "Archivos estándar", "text": "Usa el mismo formato INI que la AWS CLI y los SDK. Si dejas de usar la app, tus perfiles siguen funcionando." }
+    ],
+    "telemetry_title": "¿Qué significa “sin telemetría”?",
+    "telemetry_text": "La telemetría es cuando un programa envía datos de uso en segundo plano (qué botones pulsas, tu sistema, errores o un identificador). Esta aplicación no envía nada a nadie.",
+    "disclaimer": "Recomendación: usa credenciales temporales (SSO / STS) siempre que puedas y evita guardar claves de larga duración en tu equipo."
+  },
+  "oss": {
+    "title": "Código abierto, hecho para compartirse",
+    "text": "El código es público bajo licencia MIT: puedes leerlo, modificarlo y mejorarlo. Abre un issue, propone un cambio o adáptalo a tu flujo de trabajo.",
+    "repo": "Ver repositorio",
+    "issues": "Informar de un problema",
+    "contrib": ["⭐ Dale una estrella", "🐛 Informa de errores", "🔧 Envía un Pull Request"]
+  },
+  "footer": {
+    "disclaimer": "Proyecto independiente, no afiliado a Amazon Web Services. AWS es una marca de Amazon.com, Inc."
+  }
+}

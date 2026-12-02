@@ -1,42 +1,103 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
+import { Trans, useTranslation } from 'react-i18next'
+import { LANGUAGES } from './i18n.js'
 
 const REPO = 'https://github.com/jordonez19/aws_profile_manager_program'
-
 const DL = `${REPO}/releases/latest/download`
+const ease = [0.22, 1, 0.36, 1]
 
-// Nombres fijos: los genera .github/workflows/release.yml en cada release
+/* <Rich k="clave.json" /> renderiza texto con <code> y <b> embebidos */
+const Rich = ({ k }) => <Trans i18nKey={k} components={{ code: <code />, b: <b /> }} />
+
+/* ---------- Motion helpers ---------- */
+const Reveal = ({ children, delay = 0, y = 28, className, as = 'div' }) => {
+  const Tag = motion[as]
+  return (
+    <Tag
+      className={className}
+      initial={{ opacity: 0, y }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.7, delay, ease }}
+    >
+      {children}
+    </Tag>
+  )
+}
+
+const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.95 } } }
+const rise = { hidden: { opacity: 0, y: 26 }, show: { opacity: 1, y: 0, transition: { duration: 0.8, ease } } }
+
+/* ---------- Datos que no se traducen (archivos, iconos) ---------- */
+const FEATURE_ICONS = ['⚡', '🗂️', '✅', '🛡️', '🔒', '💻']
+
 const PLATFORMS = [
   {
     id: 'windows',
     name: 'Windows',
-    req: 'Windows 10 / 11',
     glyph: '🪟',
     files: [
-      { label: 'Instalador (.exe)', file: 'AWSProfileManager-Setup.exe', hint: 'Recomendado · sin permisos de administrador', primary: true },
-      { label: 'Portable (.exe)', file: 'AWSProfileManager-Windows-portable.exe', hint: 'Un solo archivo, sin instalar' },
+      { key: 'setup', file: 'AWSProfileManager-Setup.exe', label: 'AWSProfileManager-Setup.exe', primary: true },
+      { key: 'portable', file: 'AWSProfileManager-Windows-portable.exe' },
     ],
-    note: 'Si SmartScreen avisa, pulsa “Más información → Ejecutar de todos modos” (el .exe no está firmado).',
   },
   {
     id: 'mac',
     name: 'macOS',
-    req: 'macOS 11+ · Apple Silicon',
     glyph: '🍎',
-    files: [{ label: 'AWSProfileManager.app (.zip)', file: 'AWSProfileManager-macOS.zip', hint: 'Descomprime y arrastra a Aplicaciones', primary: true }],
-    note: 'La app no está firmada: la primera vez haz clic derecho → Abrir. En Macs Intel usa “Desde Python”.',
+    files: [{ key: 'app', file: 'AWSProfileManager-macOS.zip', primary: true }],
   },
   {
     id: 'linux',
     name: 'Linux',
-    req: 'x86_64 · requiere Tk',
     glyph: '🐧',
     files: [
-      { label: 'Binario (.tar.gz)', file: 'AWSProfileManager-Linux-x64.tar.gz', hint: 'tar -xzf y ejecuta ./AWSProfileManager', primary: true },
-      { label: 'Script Bash (.sh)', file: 'aws_credentials.sh', hint: 'Versión de terminal, también para macOS' },
+      { key: 'bin', file: 'AWSProfileManager-Linux-x64.tar.gz', primary: true },
+      { key: 'sh', file: 'aws_credentials.sh' },
     ],
-    note: 'Si falta Tk: sudo apt install python3-tk (o el equivalente de tu distro).',
   },
 ]
+
+const INTERNALS_CODE = [
+  `[mi-perfil]
+aws_access_key_id     = ASIA…
+aws_secret_access_key = ••••••••
+aws_session_token     = IQoJ…   `,
+  `[profile mi-perfil]
+region = us-east-1
+output = json
+
+[default]          `,
+]
+const INTERNALS_FILES = ['~/.aws/credentials', '~/.aws/config']
+
+// 'c' = clave i18n de comentario, 'p' = comando
+const INSTALL = {
+  exe: [
+    ['c', 'install.c.win'],
+    ['p', 'py -m pip install --upgrade pyinstaller boto3'],
+    ['p', 'py -m PyInstaller --noconfirm --clean --onefile --windowed `'],
+    ['', '  --name AWSProfileManager --icon assets/icon.ico `'],
+    ['', '  --add-data "assets/icon.ico;." `'],
+    ['', '  --add-data "assets/icon.png;." app/aws_profile_manager.py'],
+    ['p', '& "$env:LOCALAPPDATA\\Programs\\Inno Setup 6\\ISCC.exe" installer\\AWSProfileManager.iss'],
+  ],
+  py: [
+    ['c', 'install.c.any'],
+    ['p', `git clone ${REPO}.git`],
+    ['p', 'cd aws_profile_manager_program'],
+    ['p', 'pip install boto3   # {{opt}}'],
+    ['p', 'python app/aws_profile_manager.py'],
+  ],
+  sh: [
+    ['c', 'install.c.bash'],
+    ['p', 'bash scripts/aws_credentials.sh'],
+    ['c', 'install.c.global'],
+    ['p', 'cp scripts/aws_credentials.sh ~/bin/aws-creds && chmod +x ~/bin/aws-creds'],
+    ['p', 'aws-creds'],
+  ],
+}
 
 function detectOS() {
   if (typeof navigator === 'undefined') return 'windows'
@@ -47,116 +108,6 @@ function detectOS() {
   return 'windows'
 }
 
-const FEATURES = [
-  {
-    icon: '⚡',
-    title: 'Pega y listo',
-    text: 'Pega el bloque export AWS_ACCESS_KEY_ID=… que te entrega AWS SSO / Isengard y la app extrae Access Key, Secret y Session Token por ti.',
-  },
-  {
-    icon: '🗂️',
-    title: 'Todos tus perfiles a la vista',
-    text: 'Lista, crea, edita y borra perfiles de ~/.aws/credentials y ~/.aws/config desde una sola ventana, sin abrir un editor de texto.',
-  },
-  {
-    icon: '✅',
-    title: 'Verificación inmediata',
-    text: 'Ejecuta sts get-caller-identity con boto3 o con la AWS CLI y te muestra Account, UserId y ARN para confirmar que las claves funcionan.',
-  },
-  {
-    icon: '🛡️',
-    title: 'Backups antes de borrar',
-    text: 'Al eliminar perfiles puedes generar una copia con timestamp de credentials y config. Nada se pierde por un clic equivocado.',
-  },
-  {
-    icon: '🔒',
-    title: '100% local',
-    text: 'Sin servidores, sin telemetría, sin cuentas. Solo lee y escribe los archivos de tu propio equipo y respeta AWS_SHARED_CREDENTIALS_FILE.',
-  },
-  {
-    icon: '💻',
-    title: 'Ventana o terminal',
-    text: 'App de escritorio en Tkinter para Windows, macOS y Linux, y una versión Bash interactiva para quien vive en la terminal.',
-  },
-]
-
-const STEPS = [
-  {
-    n: '01',
-    title: 'Pega tus variables',
-    text: 'Copia el bloque de exports desde tu consola de AWS y pégalo en “Credenciales rápidas”. Acepta export VAR=valor, VAR=valor y VAR = "valor".',
-  },
-  {
-    n: '02',
-    title: 'Extrae y guarda',
-    text: 'Una expresión regular localiza las tres claves, el texto pegado se limpia de pantalla y el perfil se escribe en credentials y config con región y formato de salida.',
-  },
-  {
-    n: '03',
-    title: 'Verifica la conexión',
-    text: 'Con un clic se llama a STS en un hilo aparte (la UI no se congela) y ves a qué cuenta e identidad pertenece el perfil.',
-  },
-]
-
-const INTERNALS = [
-  {
-    file: '~/.aws/credentials',
-    code: `[mi-perfil]
-aws_access_key_id     = ASIA…
-aws_secret_access_key = ••••••••
-aws_session_token     = IQoJ…   # solo si existe`,
-    text: 'Se lee y escribe con configparser. Si no hay token, se elimina el anterior para no dejar sesiones caducadas. En sistemas POSIX el archivo queda con chmod 600.',
-  },
-  {
-    file: '~/.aws/config',
-    code: `[profile mi-perfil]
-region = us-east-1
-output = json
-
-[default]          # el perfil default no lleva prefijo
-region = us-east-1`,
-    text: 'Región y formato de salida van en config, con la convención de AWS: la sección es [profile nombre], salvo default.',
-  },
-]
-
-const INSTALL_TABS = {
-  exe: {
-    label: 'Instalador Windows',
-    lines: [
-      ['c', '# Requisito: Windows + Python 3.8+ (comando py)'],
-      ['p', 'py -m pip install --upgrade pyinstaller boto3'],
-      ['p', 'py -m PyInstaller --noconfirm --clean --onefile --windowed `'],
-      ['', '  --name AWSProfileManager --icon assets/icon.ico `'],
-      ['', '  --add-data "assets/icon.ico;." `'],
-      ['', '  --add-data "assets/icon.png;." app/aws_profile_manager.py'],
-      ['p', '& "$env:LOCALAPPDATA\\Programs\\Inno Setup 6\\ISCC.exe" installer\\AWSProfileManager.iss'],
-    ],
-    note: 'Genera dist\\AWSProfileManager.exe y un instalador que no requiere permisos de administrador.',
-  },
-  py: {
-    label: 'Desde Python',
-    lines: [
-      ['c', '# Funciona en Windows, macOS y Linux'],
-      ['p', `git clone ${REPO}.git`],
-      ['p', 'cd aws_profile_manager_program'],
-      ['p', 'pip install boto3   # opcional'],
-      ['p', 'python app/aws_profile_manager.py'],
-    ],
-    note: 'boto3 es opcional: sin él, la app usa el comando aws si está en el PATH.',
-  },
-  sh: {
-    label: 'Terminal (Bash)',
-    lines: [
-      ['c', '# Requiere AWS CLI + Python 3 (Git Bash, Linux o macOS)'],
-      ['p', 'bash scripts/aws_credentials.sh'],
-      ['c', '# Opcional: dejarlo como comando global'],
-      ['p', 'cp scripts/aws_credentials.sh ~/bin/aws-creds && chmod +x ~/bin/aws-creds'],
-      ['p', 'aws-creds'],
-    ],
-    note: 'Menú interactivo: [0] limpiar perfiles, [1] crear uno nuevo, y el resto son tus perfiles.',
-  },
-}
-
 function GithubIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -165,7 +116,61 @@ function GithubIcon() {
   )
 }
 
+/* ---------- Pantalla de carga ---------- */
+function Splash() {
+  const [show, setShow] = useState(true)
+  useEffect(() => {
+    const id = setTimeout(() => setShow(false), 1100)
+    return () => clearTimeout(id)
+  }, [])
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          className="splash"
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0, transition: { duration: 0.6, ease } }}
+          aria-hidden="true"
+        >
+          <motion.img
+            src="./icon.svg"
+            alt=""
+            width="96"
+            height="96"
+            initial={{ scale: 0.6, opacity: 0, rotate: -8 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+            exit={{ scale: 1.25, opacity: 0, transition: { duration: 0.5, ease } }}
+            transition={{ type: 'spring', stiffness: 160, damping: 14 }}
+          />
+          <motion.div className="splash__bar" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, ease }} />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+/* ---------- Navegación + selector de idioma ---------- */
+function LangSwitch() {
+  const { i18n, t } = useTranslation()
+  const current = (i18n.resolvedLanguage || 'es').slice(0, 2)
+  return (
+    <div className="lang" role="group" aria-label={t('nav.language')}>
+      {LANGUAGES.map((l) => (
+        <button
+          key={l}
+          className={current === l ? 'lang__btn lang__btn--on' : 'lang__btn'}
+          aria-pressed={current === l}
+          onClick={() => i18n.changeLanguage(l)}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function Nav() {
+  const { t } = useTranslation()
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12)
@@ -174,31 +179,39 @@ function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
   return (
-    <header className={`nav ${scrolled ? 'nav--solid' : ''}`}>
+    <motion.header
+      className={`nav ${scrolled ? 'nav--solid' : ''}`}
+      initial={{ y: -80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.8, ease, delay: 1.0 }}
+    >
       <div className="container nav__inner">
         <a href="#top" className="brand">
           <img src="./icon.svg" alt="" width="30" height="30" />
           <span>AWS Profile Manager</span>
         </a>
         <nav className="nav__links">
-          <a href="#features">Características</a>
-          <a href="#how">Cómo funciona</a>
-          <a href="#download">Descargas</a>
-          <a href="#opensource">Open source</a>
+          <a href="#features">{t('nav.features')}</a>
+          <a href="#how">{t('nav.how')}</a>
+          <a href="#download">{t('nav.download')}</a>
+          <a href="#opensource">{t('nav.opensource')}</a>
         </nav>
-        <a className="btn btn--ghost btn--sm" href={REPO} target="_blank" rel="noreferrer">
-          <GithubIcon /> GitHub
-        </a>
+        <div className="nav__right">
+          <LangSwitch />
+          <a className="btn btn--ghost btn--sm" href={REPO} target="_blank" rel="noreferrer">
+            <GithubIcon /> GitHub
+          </a>
+        </div>
       </div>
-    </header>
+    </motion.header>
   )
 }
 
-/* Mockup de la app de escritorio, hecho solo con HTML/CSS */
+/* Mockup de la app (la interfaz real está en español) */
 function AppMockup() {
   const profiles = ['default', 'dev-sandbox', 'prod-readonly', 'cliente-acme']
   return (
-    <div className="win" aria-label="Vista previa de la aplicación">
+    <div className="win" aria-hidden="true">
       <div className="win__bar">
         <span className="dot dot--r" />
         <span className="dot dot--y" />
@@ -235,7 +248,9 @@ function AppMockup() {
               <span>export AWS_SESSION_TOKEN="IQoJ…"</span>
             </div>
             <label>Access Key ID</label>
-            <div className="field">ASIA<i>••••••••</i>Q7XP</div>
+            <div className="field">
+              ASIA<i>••••••••</i>Q7XP
+            </div>
             <div className="row2">
               <div>
                 <label>Región</label>
@@ -264,89 +279,53 @@ function AppMockup() {
 }
 
 function Hero() {
+  const { t } = useTranslation()
+  const meta = t('hero.meta', { returnObjects: true })
   return (
     <section className="hero" id="top">
-      <div className="hero__glow" aria-hidden="true" />
+      <motion.div
+        className="hero__glow"
+        aria-hidden="true"
+        animate={{ opacity: [0.7, 1, 0.7], scale: [1, 1.06, 1] }}
+        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+      />
       <div className="container hero__inner">
-        <div className="hero__copy">
-          <a className="pill" href={REPO} target="_blank" rel="noreferrer">
-            <span className="pill__dot" /> Open source · Licencia MIT · Sin telemetría
-          </a>
-          <h1>
-            Tus perfiles de AWS CLI,
+        <motion.div className="hero__copy" variants={stagger} initial="hidden" animate="show">
+          <motion.a variants={rise} className="pill" href={REPO} target="_blank" rel="noreferrer">
+            <span className="pill__dot" /> {t('hero.pill')}
+          </motion.a>
+          <motion.h1 variants={rise}>
+            {t('hero.title1')}
             <br />
-            <span className="grad">sin editar archivos a mano.</span>
-          </h1>
-          <p className="lead">
-            AWS Profile Manager crea, edita, verifica y borra perfiles en <code>~/.aws/credentials</code> y{' '}
-            <code>~/.aws/config</code>. Pega tus variables <code>AWS_*</code>, guarda y comprueba la conexión en
-            segundos.
-          </p>
-          <div className="hero__cta">
+            <span className="grad">{t('hero.title2')}</span>
+          </motion.h1>
+          <motion.p variants={rise} className="lead">
+            <Rich k="hero.lead" />
+          </motion.p>
+          <motion.div variants={rise} className="hero__cta">
             <a className="btn btn--primary" href="#download">
-              ⬇ Descargar gratis
+              {t('hero.cta_download')}
             </a>
             <a className="btn btn--ghost" href={REPO} target="_blank" rel="noreferrer">
-              <GithubIcon /> Ver código
+              <GithubIcon /> {t('hero.cta_code')}
             </a>
-          </div>
-          <ul className="hero__meta">
-            <li>Windows · macOS · Linux</li>
-            <li>Python + Tkinter</li>
-            <li>App y terminal</li>
-          </ul>
-        </div>
-        <div className="hero__visual">
-          <AppMockup />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Problem() {
-  return (
-    <section className="section section--tight">
-      <div className="container compare">
-        <div className="compare__col compare__col--before">
-          <span className="tag tag--bad">Antes</span>
-          <h3>Copiar, pegar y rezar</h3>
-          <ul>
-            <li>Abrir credentials y config con el editor</li>
-            <li>Acordarte de que en config es [profile nombre]</li>
-            <li>Un token caducado olvidado rompe tu sesión</li>
-            <li>Borrar un perfil sin backup… y adiós</li>
-          </ul>
-        </div>
-        <div className="compare__col compare__col--after">
-          <span className="tag tag--good">Con AWS Profile Manager</span>
-          <h3>Pegar, guardar, verificar</h3>
-          <ul>
-            <li>Un bloque pegado rellena todos los campos</li>
-            <li>Escribe ambos archivos con el formato correcto</li>
-            <li>Reemplaza o elimina el session token viejo</li>
-            <li>Backup con timestamp antes de borrar</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function Features() {
-  return (
-    <section className="section" id="features">
-      <div className="container">
-        <SectionHead eyebrow="Características" title="Todo lo que necesitas, nada de lo que no" />
-        <div className="grid3">
-          {FEATURES.map((f) => (
-            <article className="fcard" key={f.title}>
-              <div className="fcard__icon">{f.icon}</div>
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
-            </article>
-          ))}
-        </div>
+          </motion.div>
+          <motion.ul variants={rise} className="hero__meta">
+            {meta.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </motion.ul>
+        </motion.div>
+        <motion.div
+          className="hero__visual"
+          initial={{ opacity: 0, y: 50, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 1.1, ease, delay: 1.0 }}
+        >
+          <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 2.2 }}>
+            <AppMockup />
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   )
@@ -354,150 +333,195 @@ function Features() {
 
 function SectionHead({ eyebrow, title, sub }) {
   return (
-    <div className="shead">
+    <Reveal className="shead">
       <span className="eyebrow">{eyebrow}</span>
       <h2>{title}</h2>
       {sub && <p>{sub}</p>}
-    </div>
+    </Reveal>
+  )
+}
+
+function Problem() {
+  const { t } = useTranslation()
+  return (
+    <section className="section section--tight">
+      <div className="container compare">
+        <Reveal className="compare__col compare__col--before">
+          <span className="tag tag--bad">{t('problem.before_tag')}</span>
+          <h3>{t('problem.before_title')}</h3>
+          <ul>
+            {t('problem.before_items', { returnObjects: true }).map((i) => (
+              <li key={i}>{i}</li>
+            ))}
+          </ul>
+        </Reveal>
+        <Reveal className="compare__col compare__col--after" delay={0.12}>
+          <span className="tag tag--good">{t('problem.after_tag')}</span>
+          <h3>{t('problem.after_title')}</h3>
+          <ul>
+            {t('problem.after_items', { returnObjects: true }).map((i) => (
+              <li key={i}>{i}</li>
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+function Features() {
+  const { t } = useTranslation()
+  const items = t('features.items', { returnObjects: true })
+  return (
+    <section className="section" id="features">
+      <div className="container">
+        <SectionHead eyebrow={t('features.eyebrow')} title={t('features.title')} />
+        <div className="grid3">
+          {items.map((f, i) => (
+            <Reveal as="article" className="fcard" key={f.title} delay={(i % 3) * 0.1}>
+              <div className="fcard__icon">{FEATURE_ICONS[i]}</div>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
   )
 }
 
 function How() {
+  const { t } = useTranslation()
+  const steps = t('how.steps', { returnObjects: true })
+  const internals = t('how.internals', { returnObjects: true })
+  const flow = t('how.flow', { returnObjects: true })
   return (
     <section className="section section--alt" id="how">
       <div className="container">
-        <SectionHead
-          eyebrow="Cómo funciona"
-          title="Tres pasos, cero fricción"
-          sub="Por dentro es simple a propósito: archivos INI estándar de AWS y un par de llamadas a STS."
-        />
+        <SectionHead eyebrow={t('how.eyebrow')} title={t('how.title')} sub={t('how.sub')} />
         <div className="steps">
-          {STEPS.map((s) => (
-            <div className="step" key={s.n}>
-              <span className="step__n">{s.n}</span>
+          {steps.map((s, i) => (
+            <Reveal className="step" key={s.title} delay={i * 0.12}>
+              <span className="step__n">{`0${i + 1}`}</span>
               <h3>{s.title}</h3>
               <p>{s.text}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
 
-        <h3 className="sub">Qué escribe exactamente</h3>
+        <Reveal>
+          <h3 className="sub">{t('how.internals_title')}</h3>
+        </Reveal>
         <div className="grid2">
-          {INTERNALS.map((i) => (
-            <div className="code-card" key={i.file}>
-              <div className="code-card__bar">{i.file}</div>
-              <pre>{i.code}</pre>
-              <p>{i.text}</p>
-            </div>
+          {internals.map((it, i) => (
+            <Reveal className="code-card" key={INTERNALS_FILES[i]} delay={i * 0.1}>
+              <div className="code-card__bar">{INTERNALS_FILES[i]}</div>
+              <pre>
+                {INTERNALS_CODE[i]}
+                <span className="c-comment"># {it.comment}</span>
+              </pre>
+              <p>{it.text}</p>
+            </Reveal>
           ))}
         </div>
 
-        <div className="flow">
-          <div className="flow__node">Variables <b>AWS_*</b></div>
-          <span className="flow__arrow">→</span>
-          <div className="flow__node">Parser <b>regex</b></div>
-          <span className="flow__arrow">→</span>
-          <div className="flow__node">Escribe <b>credentials + config</b></div>
-          <span className="flow__arrow">→</span>
-          <div className="flow__node">STS <b>get-caller-identity</b></div>
-        </div>
+        <Reveal className="flow">
+          {flow.map((f, i) => (
+            <span key={f.a} className="flow__item">
+              <span className="flow__node">
+                {f.a} <b>{f.b}</b>
+              </span>
+              {i < flow.length - 1 && <span className="flow__arrow">→</span>}
+            </span>
+          ))}
+        </Reveal>
       </div>
     </section>
   )
 }
 
 function Terminal() {
+  const { t } = useTranslation()
+  const checks = t('terminal.checks', { returnObjects: true })
   return (
     <section className="section">
       <div className="container split">
         <div>
-          <SectionHead
-            eyebrow="Versión de terminal"
-            title="¿Prefieres la consola? También."
-            sub="scripts/aws_credentials.sh ofrece el mismo flujo en Bash: menú interactivo, colores que se desactivan solos con NO_COLOR y verificación automática al guardar."
-          />
-          <ul className="checks">
-            <li>
-              <code>[0]</code> limpia perfiles: por número, <code>todos</code> o <code>todo-absoluto</code>
-            </li>
-            <li>
-              <code>[1]</code> crea uno nuevo pegando el bloque de exports
-            </li>
-            <li>Ofrece backup antes de borrar</li>
-            <li>
-              Confirma con <code>aws sts get-caller-identity</code>
-            </li>
-          </ul>
+          <SectionHead eyebrow={t('terminal.eyebrow')} title={t('terminal.title')} sub={t('terminal.sub')} />
+          <Reveal>
+            <ul className="checks">
+              {checks.map((_, i) => (
+                <li key={i}>
+                  <Rich k={`terminal.checks.${i}`} />
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
-        <div className="term" aria-label="Ejemplo de la versión de terminal">
-          <div className="term__bar">
-            <span className="dot dot--r" />
-            <span className="dot dot--y" />
-            <span className="dot dot--g" />
-            <span className="win__title">bash — aws-creds</span>
+        <Reveal delay={0.1}>
+          <div className="term" aria-hidden="true">
+            <div className="term__bar">
+              <span className="dot dot--r" />
+              <span className="dot dot--y" />
+              <span className="dot dot--g" />
+              <span className="win__title">bash — aws-creds</span>
+            </div>
+            <pre>
+              <span className="t-or">◆ Profiles disponibles</span>
+              {'\n'}
+              <span className="t-gr">──────────────────────────────────────────────</span>
+              {'\n  '}
+              <b className="t-cy">[0]</b> Limpiar profiles antiguos{'\n  '}
+              <b className="t-cy">[1]</b> Crear un profile nuevo{'\n  '}
+              <b className="t-cy">[2]</b> default{'\n  '}
+              <b className="t-cy">[3]</b> dev-sandbox{'\n\n'}
+              <span className="t-or">❯</span> Pega el bloque export y presiona Enter 2 veces{'\n  '}
+              export AWS_ACCESS_KEY_ID=ASIA…{'\n\n'}
+              <span className="t-ok">✔</span> Profile “dev-sandbox” guardado{'\n'}
+              <span className="t-ok">✔</span> Conexión verificada{'\n    '}
+              <span className="t-gr">Account</span> 123456789012{'\n    '}
+              <span className="t-gr">Arn    </span> arn:aws:sts::…:assumed-role/Dev
+            </pre>
           </div>
-          <pre>
-            <span className="t-or">◆ Profiles disponibles</span>
-            {'\n'}
-            <span className="t-gr">──────────────────────────────────────────────</span>
-            {'\n'}
-            {'  '}
-            <b className="t-cy">[0]</b> Limpiar profiles antiguos{'\n'}
-            {'  '}
-            <b className="t-cy">[1]</b> Crear un profile nuevo{'\n'}
-            {'  '}
-            <b className="t-cy">[2]</b> default{'\n'}
-            {'  '}
-            <b className="t-cy">[3]</b> dev-sandbox{'\n\n'}
-            <span className="t-or">❯</span> Pega el bloque export y presiona Enter 2 veces{'\n'}
-            {'  '}export AWS_ACCESS_KEY_ID=ASIA…{'\n\n'}
-            <span className="t-ok">✔</span> Profile “dev-sandbox” guardado{'\n'}
-            <span className="t-ok">✔</span> Conexión verificada{'\n'}
-            {'    '}
-            <span className="t-gr">Account</span> 123456789012{'\n'}
-            {'    '}
-            <span className="t-gr">Arn    </span> arn:aws:sts::…:assumed-role/Dev
-          </pre>
-        </div>
+          <p className="caption">{t('terminal.caption')}</p>
+        </Reveal>
       </div>
     </section>
   )
 }
 
 function Downloads() {
+  const { t } = useTranslation()
   const [os, setOs] = useState('windows')
   useEffect(() => setOs(detectOS()), [])
   const current = PLATFORMS.find((p) => p.id === os)
   const main = current.files.find((f) => f.primary)
+  const label = (p, f) => t(`download.${p.id}.${f.key}.label`)
 
   return (
     <section className="section" id="download">
       <div className="container">
-        <SectionHead
-          eyebrow="Descargas"
-          title="Descarga para tu sistema"
-          sub="Detectamos tu sistema operativo, pero puedes elegir cualquier otro."
-        />
+        <SectionHead eyebrow={t('download.eyebrow')} title={t('download.title')} sub={t('download.sub')} />
 
-        <div className="dl-hero">
+        <Reveal className="dl-hero">
           <div>
-            <span className="tag tag--good">Detectado: {current.name}</span>
-            <h3>AWS Profile Manager para {current.name}</h3>
-            <p>{current.req}</p>
+            <span className="tag tag--good">{t('download.detected', { os: current.name })}</span>
+            <h3>{t('download.for', { os: current.name })}</h3>
+            <p>{t(`download.${current.id}.req`)}</p>
           </div>
           <a className="btn btn--primary btn--lg" href={`${DL}/${main.file}`}>
-            ⬇ Descargar {main.label}
+            {t('download.button', { file: label(current, main) })}
           </a>
-        </div>
+        </Reveal>
 
         <div className="osgrid">
-          {PLATFORMS.map((p) => (
-            <article key={p.id} className={`os ${p.id === os ? 'os--on' : ''}`}>
+          {PLATFORMS.map((p, i) => (
+            <Reveal as="article" key={p.id} className={`os ${p.id === os ? 'os--on' : ''}`} delay={i * 0.1}>
               <div className="os__head">
                 <span className="os__glyph">{p.glyph}</span>
                 <div>
                   <h3>{p.name}</h3>
-                  <small>{p.req}</small>
+                  <small>{t(`download.${p.id}.req`)}</small>
                 </div>
               </div>
               <ul className="os__files">
@@ -505,48 +529,52 @@ function Downloads() {
                   <li key={f.file}>
                     <a href={`${DL}/${f.file}`}>
                       <span>
-                        <b>{f.label}</b>
-                        <small>{f.hint}</small>
+                        <b>{label(p, f)}</b>
+                        <small>{t(`download.${p.id}.${f.key}.hint`)}</small>
                       </span>
                       <span className="os__dl">⬇</span>
                     </a>
                   </li>
                 ))}
               </ul>
-              <p className="os__note">{p.note}</p>
-            </article>
+              <p className="os__note">{t(`download.${p.id}.note`)}</p>
+            </Reveal>
           ))}
         </div>
 
-        <div className="repo-bar">
+        <Reveal className="repo-bar">
           <div>
-            <b>¿Prefieres el código fuente?</b>
-            <span>Clona el repositorio, revisa cada línea o compílalo tú mismo.</span>
+            <b>{t('download.repo_title')}</b>
+            <span>{t('download.repo_text')}</span>
           </div>
           <div className="repo-bar__actions">
             <a className="btn btn--ghost" href={REPO} target="_blank" rel="noreferrer">
-              <GithubIcon /> Ver en GitHub
+              <GithubIcon /> {t('download.repo_github')}
             </a>
             <a className="btn btn--ghost" href={`${REPO}/archive/refs/heads/master.zip`}>
-              ⬇ Descargar repo (.zip)
+              {t('download.repo_zip')}
             </a>
             <a className="btn btn--ghost" href={`${REPO}/releases`} target="_blank" rel="noreferrer">
-              Todas las versiones
+              {t('download.repo_releases')}
             </a>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   )
 }
 
 function Install() {
+  const { t } = useTranslation()
   const [tab, setTab] = useState('exe')
   const [copied, setCopied] = useState(false)
-  const current = INSTALL_TABS[tab]
+  const lines = INSTALL[tab].map(([kind, text]) => [
+    kind,
+    kind === 'c' ? t(text) : text.replace('{{opt}}', t('install.c.opt').replace('# ', '')),
+  ])
 
   const copy = async () => {
-    const text = current.lines
+    const text = lines
       .filter(([k]) => k !== 'c')
       .map(([, l]) => l)
       .join('\n')
@@ -562,10 +590,10 @@ function Install() {
   return (
     <section className="section section--alt" id="install">
       <div className="container">
-        <SectionHead eyebrow="Desde el código" title="Compílalo o ejecútalo tú mismo" sub="Para desarrolladores, Macs Intel u otras distribuciones: tres caminos, el mismo resultado." />
-        <div className="install">
+        <SectionHead eyebrow={t('install.eyebrow')} title={t('install.title')} sub={t('install.sub')} />
+        <Reveal className="install">
           <div className="tabs" role="tablist">
-            {Object.entries(INSTALL_TABS).map(([k, v]) => (
+            {Object.keys(INSTALL).map((k) => (
               <button
                 key={k}
                 role="tab"
@@ -573,20 +601,20 @@ function Install() {
                 className={tab === k ? 'tab tab--on' : 'tab'}
                 onClick={() => setTab(k)}
               >
-                {v.label}
+                {t(`install.tabs.${k}`)}
               </button>
             ))}
           </div>
           <div className="code-card code-card--install">
             <div className="code-card__bar">
-              <span>{current.label}</span>
+              <span>{t(`install.tabs.${tab}`)}</span>
               <button className="copy" onClick={copy}>
-                {copied ? '¡Copiado!' : 'Copiar'}
+                {copied ? t('install.copied') : t('install.copy')}
               </button>
             </div>
             <pre>
-              {current.lines.map(([kind, line], i) => (
-                <span key={i} className={kind === 'c' ? 'c-comment' : ''}>
+              {lines.map(([kind, line], i) => (
+                <span key={`${tab}-${i}`} className={kind === 'c' ? 'c-comment' : ''}>
                   {kind === 'p' && <span className="c-prompt">$ </span>}
                   {line}
                   {'\n'}
@@ -594,89 +622,81 @@ function Install() {
               ))}
             </pre>
           </div>
-          <p className="install__note">{current.note}</p>
-        </div>
+          <p className="install__note">{t(`install.notes.${tab}`)}</p>
+        </Reveal>
       </div>
     </section>
   )
 }
 
 function Security() {
+  const { t } = useTranslation()
+  const items = t('security.items', { returnObjects: true })
   return (
     <section className="section">
       <div className="container">
-        <SectionHead
-          eyebrow="Seguridad y transparencia"
-          title="Tus credenciales no salen de tu equipo"
-          sub="Es una herramienta pequeña y legible. Puedes auditarla entera en una tarde."
-        />
+        <SectionHead eyebrow={t('security.eyebrow')} title={t('security.title')} sub={t('security.sub')} />
         <div className="grid3">
-          <div className="fcard">
-            <h3>Sin red, salvo STS</h3>
-            <p>
-              La única llamada de red es <code>sts get-caller-identity</code>, y solo cuando tú pulsas “Verificar
-              conexión”.
-            </p>
-          </div>
-          <div className="fcard">
-            <h3>Valores enmascarados</h3>
-            <p>
-              Las claves se muestran como <code>ASIA••••••••Q7XP</code> y el texto pegado se borra tras extraerlo.
-            </p>
-          </div>
-          <div className="fcard">
-            <h3>Archivos estándar</h3>
-            <p>
-              Usa el mismo formato INI que la AWS CLI y el SDK. Si dejas de usar la app, tus perfiles siguen
-              funcionando.
-            </p>
-          </div>
+          {items.map((it, i) => (
+            <Reveal className="fcard" key={it.title} delay={i * 0.1}>
+              <h3>{it.title}</h3>
+              <p>
+                <Rich k={`security.items.${i}.text`} />
+              </p>
+            </Reveal>
+          ))}
         </div>
-        <p className="disclaimer">
-          Recomendación: usa credenciales temporales (SSO / STS) siempre que puedas y evita guardar claves de larga
-          duración en tu equipo.
-        </p>
+        <Reveal className="note note--info">
+          <b>{t('security.telemetry_title')}</b> {t('security.telemetry_text')}
+        </Reveal>
+        <Reveal className="note note--warn">{t('security.disclaimer')}</Reveal>
       </div>
     </section>
   )
 }
 
 function OpenSource() {
+  const { t } = useTranslation()
   return (
     <section className="section section--cta" id="opensource">
-      <div className="container cta">
-        <img src="./icon.svg" alt="" width="72" height="72" />
-        <h2>Open source, hecho para compartirse</h2>
-        <p>
-          El código es público y cada línea se puede leer, modificar y mejorar. Abre un issue, propone un cambio o
-          adapta la herramienta a tu flujo de trabajo.
-        </p>
+      <Reveal className="container cta">
+        <motion.img
+          src="./icon.svg"
+          alt=""
+          width="72"
+          height="72"
+          whileHover={{ rotate: 8, scale: 1.08 }}
+          transition={{ type: 'spring', stiffness: 300 }}
+        />
+        <h2>{t('oss.title')}</h2>
+        <p>{t('oss.text')}</p>
         <div className="hero__cta hero__cta--center">
           <a className="btn btn--primary" href={REPO} target="_blank" rel="noreferrer">
-            <GithubIcon /> Ver repositorio
+            <GithubIcon /> {t('oss.repo')}
           </a>
           <a className="btn btn--ghost" href={`${REPO}/issues`} target="_blank" rel="noreferrer">
-            Reportar un problema
+            {t('oss.issues')}
           </a>
         </div>
         <ul className="contrib">
-          <li>⭐ Dale una estrella</li>
-          <li>🐛 Reporta bugs</li>
-          <li>🔧 Envía un Pull Request</li>
+          {t('oss.contrib', { returnObjects: true }).map((c) => (
+            <li key={c}>{c}</li>
+          ))}
         </ul>
-      </div>
+      </Reveal>
     </section>
   )
 }
 
 function Footer() {
+  const { t } = useTranslation()
   return (
     <footer className="footer">
       <div className="container footer__inner">
         <span className="brand brand--sm">
           <img src="./icon.svg" alt="" width="22" height="22" /> AWS Profile Manager
         </span>
-        <span>Proyecto independiente, no afiliado a Amazon Web Services. AWS es marca de Amazon.com, Inc.</span>
+        <span>{t('footer.disclaimer')}</span>
         <a href={REPO} target="_blank" rel="noreferrer">
           GitHub
         </a>
@@ -687,7 +707,8 @@ function Footer() {
 
 export default function App() {
   return (
-    <>
+    <MotionConfig reducedMotion="user">
+      <Splash />
       <Nav />
       <main>
         <Hero />
@@ -701,6 +722,6 @@ export default function App() {
         <OpenSource />
       </main>
       <Footer />
-    </>
+    </MotionConfig>
   )
 }

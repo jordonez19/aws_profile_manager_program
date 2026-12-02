@@ -1,0 +1,158 @@
+{
+  "meta": {
+    "title": "AWS Profile Manager: manage your AWS CLI profiles without the hassle",
+    "description": "Open source desktop app and terminal script to create, edit, verify and delete AWS CLI profiles. Paste your AWS_* variables and you're done."
+  },
+  "nav": {
+    "features": "Features",
+    "how": "How it works",
+    "download": "Downloads",
+    "opensource": "Open source",
+    "language": "Language"
+  },
+  "hero": {
+    "pill": "Open source · MIT license · No telemetry",
+    "title1": "Your AWS CLI profiles,",
+    "title2": "without editing files by hand.",
+    "lead": "AWS Profile Manager creates, edits, verifies and deletes profiles in <code>~/.aws/credentials</code> and <code>~/.aws/config</code>. Paste your <code>AWS_*</code> variables, save, and check the connection in seconds.",
+    "cta_download": "⬇ Download for free",
+    "cta_code": "View code",
+    "meta": ["Windows · macOS · Linux", "Python + Tkinter", "App and terminal"]
+  },
+  "problem": {
+    "before_tag": "Before",
+    "before_title": "Copy, paste and hope it works",
+    "before_items": [
+      "Open credentials and config in a text editor",
+      "Remember that the config section is [profile name]",
+      "A forgotten expired token breaks your session",
+      "Delete a profile with no backup… and it's gone"
+    ],
+    "after_tag": "With AWS Profile Manager",
+    "after_title": "Paste, save, verify",
+    "after_items": [
+      "One pasted block fills in every field",
+      "Writes both files in the correct format",
+      "Replaces or removes the old session token",
+      "Timestamped backup before deleting"
+    ]
+  },
+  "features": {
+    "eyebrow": "Features",
+    "title": "Everything you need, nothing you don't",
+    "items": [
+      { "title": "Paste and save", "text": "Paste the export AWS_ACCESS_KEY_ID=… block that AWS SSO gives you and the app extracts the Access Key, Secret and Session Token for you." },
+      { "title": "All your profiles at a glance", "text": "List, create, edit and delete profiles in ~/.aws/credentials and ~/.aws/config from a single window, no text editor needed." },
+      { "title": "Instant verification", "text": "Runs sts get-caller-identity with boto3 or the AWS CLI and shows the Account, UserId and ARN so you know the keys work." },
+      { "title": "Backups before deleting", "text": "When deleting profiles you can create a timestamped copy of credentials and config. A wrong click never costs you anything." },
+      { "title": "100% local", "text": "No servers, no telemetry, no accounts. It only reads and writes files on your own machine and honors AWS_SHARED_CREDENTIALS_FILE." },
+      { "title": "Window or terminal", "text": "A Tkinter desktop app for Windows, macOS and Linux, plus an interactive Bash version for those who live in the terminal." }
+    ]
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "Three steps, zero friction",
+    "sub": "Under the hood it's simple on purpose: standard AWS INI files and a couple of STS calls.",
+    "steps": [
+      { "title": "Paste your variables", "text": "Copy the exports block from your AWS console and paste it into “Credenciales rápidas” (quick credentials). It accepts export VAR=value, VAR=value and VAR = \"value\"." },
+      { "title": "Extract and save", "text": "A regular expression finds the three keys, the pasted text is cleared from the screen, and the profile is written to credentials and config with region and output format." },
+      { "title": "Verify the connection", "text": "One click queries STS on a separate thread (the UI never freezes) and shows which account and identity the profile belongs to." }
+    ],
+    "internals_title": "What it writes, exactly",
+    "internals": [
+      { "comment": "only if present", "text": "Read and written with configparser. If there is no token, the previous one is removed so you don't keep expired sessions around. On POSIX systems the file is set to chmod 600." },
+      { "comment": "the default profile has no prefix", "text": "Region and output format go in config, following the AWS convention: the section is [profile name], except for default." }
+    ],
+    "flow": [
+      { "a": "Variables", "b": "AWS_*" },
+      { "a": "Parser", "b": "regex" },
+      { "a": "Writes", "b": "credentials + config" },
+      { "a": "STS", "b": "get-caller-identity" }
+    ]
+  },
+  "terminal": {
+    "eyebrow": "Terminal version",
+    "title": "Prefer the command line? Covered.",
+    "sub": "scripts/aws_credentials.sh offers the same flow in Bash: an interactive menu, colors that turn off with NO_COLOR, and automatic verification after saving.",
+    "checks": [
+      "<code>[0]</code> cleans up profiles: by number, <code>todos</code> (all) or <code>todo-absoluto</code> (everything)",
+      "<code>[1]</code> creates a new one by pasting the exports block",
+      "Offers a backup before deleting",
+      "Confirms with <code>aws sts get-caller-identity</code>"
+    ],
+    "caption": "Actual script output (in Spanish)."
+  },
+  "download": {
+    "eyebrow": "Downloads",
+    "title": "Download for your system",
+    "sub": "We detect your operating system, but you can pick any other one.",
+    "detected": "Detected: {{os}}",
+    "for": "AWS Profile Manager for {{os}}",
+    "button": "⬇ Download {{file}}",
+    "windows": {
+      "req": "Windows 10 / 11",
+      "note": "If SmartScreen shows a warning, choose “More info → Run anyway” (the .exe is not code-signed).",
+      "setup": { "label": "Installer (.exe)", "hint": "Recommended · no administrator rights needed" },
+      "portable": { "label": "Portable (.exe)", "hint": "A single file, nothing to install" }
+    },
+    "mac": {
+      "req": "macOS 11+ · Apple Silicon",
+      "note": "The app is not signed: the first time, right-click → Open. On Intel Macs use the “From source” option.",
+      "app": { "label": "AWSProfileManager.app (.zip)", "hint": "Unzip and drag to Applications" }
+    },
+    "linux": {
+      "req": "x86_64 · requires Tk",
+      "note": "If Tk is missing: sudo apt install python3-tk (or your distro's equivalent).",
+      "bin": { "label": "Binary (.tar.gz)", "hint": "Extract with tar -xzf and run ./AWSProfileManager" },
+      "sh": { "label": "Bash script (.sh)", "hint": "Terminal version, also works on macOS" }
+    },
+    "repo_title": "Prefer the source code?",
+    "repo_text": "Clone the repository, read every line, or build it yourself.",
+    "repo_github": "View on GitHub",
+    "repo_zip": "⬇ Download repository (.zip)",
+    "repo_releases": "All releases"
+  },
+  "install": {
+    "eyebrow": "From source",
+    "title": "Build it or run it yourself",
+    "sub": "For developers, Intel Macs or other distributions: three paths, the same result.",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "tabs": { "exe": "Windows installer", "py": "From Python", "sh": "Terminal (Bash)" },
+    "c": {
+      "win": "# Requirement: Windows + Python 3.8+ (py command)",
+      "any": "# Works on Windows, macOS and Linux",
+      "bash": "# Requires AWS CLI + Python 3 (Git Bash, Linux or macOS)",
+      "global": "# Optional: install it as a global command",
+      "opt": "# optional"
+    },
+    "notes": {
+      "exe": "Produces dist\\AWSProfileManager.exe and an installer that needs no administrator rights.",
+      "py": "boto3 is optional: without it, the app uses the aws command if it's on your PATH.",
+      "sh": "Interactive menu: [0] clean up profiles, [1] create a new one, and the rest are your profiles."
+    }
+  },
+  "security": {
+    "eyebrow": "Security and transparency",
+    "title": "Your credentials never leave your machine",
+    "sub": "It's a small, readable tool. You can audit all of it in an afternoon.",
+    "items": [
+      { "title": "No network, except STS", "text": "The only network call is <code>sts get-caller-identity</code>, and only when you press “Verificar conexión” (Verify connection)." },
+      { "title": "Masked values", "text": "Keys are displayed as <code>ASIA••••••••Q7XP</code> and the pasted text is cleared after extraction." },
+      { "title": "Standard files", "text": "It uses the same INI format as the AWS CLI and SDKs. If you stop using the app, your profiles keep working." }
+    ],
+    "telemetry_title": "What does “no telemetry” mean?",
+    "telemetry_text": "Telemetry is when a program sends usage data in the background (which buttons you click, your system, errors, or an identifier). This application sends nothing to anyone.",
+    "disclaimer": "Recommendation: use temporary credentials (SSO / STS) whenever you can and avoid keeping long-lived keys on your machine."
+  },
+  "oss": {
+    "title": "Open source, built to be shared",
+    "text": "The code is public under the MIT license: read it, modify it, improve it. Open an issue, propose a change, or adapt it to your own workflow.",
+    "repo": "View repository",
+    "issues": "Report an issue",
+    "contrib": ["⭐ Star the repo", "🐛 Report bugs", "🔧 Send a Pull Request"]
+  },
+  "footer": {
+    "disclaimer": "Independent project, not affiliated with Amazon Web Services. AWS is a trademark of Amazon.com, Inc."
+  }
+}
