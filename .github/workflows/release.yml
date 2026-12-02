@@ -1,0 +1,92 @@
+name: Release
+
+# Se ejecuta al subir un tag tipo v1.0.0 (o manualmente desde la pestaña Actions).
+# Compila Windows, macOS y Linux y los adjunta al Release con nombres fijos,
+# para que la landing pueda enlazar a /releases/latest/download/<archivo>.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m pip install --upgrade pyinstaller boto3
+      - name: Build exe
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed `
+            --name AWSProfileManager `
+            --icon assets/icon.ico `
+            --add-data "assets/icon.ico;." `
+            --add-data "assets/icon.png;." `
+            app/aws_profile_manager.py
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0' }
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DMyAppVersion=$version installer\AWSProfileManager.iss
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item dist\installer\AWSProfileManager-Setup.exe release\AWSProfileManager-Setup.exe
+          Copy-Item dist\AWSProfileManager.exe release\AWSProfileManager-Windows-portable.exe
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: release/* }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python -m pip install --upgrade pyinstaller boto3
+      - name: Build .app
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed \
+            --name AWSProfileManager \
+            --add-data "assets/icon.png:." \
+            app/aws_profile_manager.py
+          mkdir release
+          ditto -c -k --keepParent dist/AWSProfileManager.app release/AWSProfileManager-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: macos, path: release/* }
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update && sudo apt-get install -y python3-tk tk
+      - run: python -m pip install --upgrade pyinstaller boto3
+      - name: Build binary
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed \
+            --name AWSProfileManager \
+            --add-data "assets/icon.png:." \
+            app/aws_profile_manager.py
+          mkdir release
+          tar -czf release/AWSProfileManager-Linux-x64.tar.gz -C dist AWSProfileManager
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: release/* }
+
+  publish:
+    needs: [windows, macos, linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: release, merge-multiple: true }
+      - run: cp scripts/aws_credentials.sh release/aws_credentials.sh
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release/*
