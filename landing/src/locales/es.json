@@ -16,6 +16,7 @@
     "title2": "sin editar archivos a mano.",
     "lead": "Pega tus variables <code>AWS_*</code>, guarda el perfil y comprueba la conexión en segundos.",
     "cta_download": "Descargar gratis",
+    "image_alt": "Una llave dorada sonriente que sostiene una credencial de perfil.",
     "cta_code": "Ver código",
     "meta": ["Windows · macOS · Linux", "Español · English", "App y terminal"]
   },

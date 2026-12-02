@@ -16,6 +16,7 @@
     "title2": "without editing files by hand.",
     "lead": "Paste your <code>AWS_*</code> variables, save the profile and check the connection in seconds.",
     "cta_download": "Download for free",
+    "image_alt": "A smiling golden key holding a profile badge.",
     "cta_code": "View code",
     "meta": ["Windows · macOS · Linux", "English · Español", "App and terminal"]
   },

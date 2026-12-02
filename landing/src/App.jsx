@@ -280,14 +280,14 @@ function Hero() {
           className="hero__visual"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1.2, ease: 'easeOut', delay: 1.0 }}
+          transition={{ duration: 0.5, ease: 'easeOut' }}
         >
-          <motion.img
-            className="mascot"
-            src="./robot.webp"
-            alt="AWS Profile Manager mascot"
-            width="1200"
-            height="800"
+          <img
+            className="hero__image"
+            src="./hero-key-avatar.webp"
+            alt={t('hero.image_alt')}
+            width="1100"
+            height="1100"
             fetchPriority="high"
           />
         </motion.div>
@@ -562,6 +562,14 @@ function Footer() {
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
+      <div className="starfield" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
       <Splash />
       <Nav />
       <main>
